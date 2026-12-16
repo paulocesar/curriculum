@@ -67,7 +67,7 @@ export interface Resume {
 export const contact = {
   name: 'Paulo César Gonçalves',
   email: 'metasoft.brasil@gmail.com',
-  phone: '(71) 99161-5809',
+  phone: '+55 71 99161 5809',
   phoneHref: 'tel:+5571991615809',
   github: 'github.com/paulocesar',
   linkedin: 'linkedin.com/in/paulo-césar-gonçalves-20880478',
