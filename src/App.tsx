@@ -103,19 +103,36 @@ function App() {
         </Section>
 
         <Section title={r.ui.experience}>
-          <Stack spacing={2.5}>
+          <Stack spacing={2}>
             {r.experience.map((e) => (
               <Placeholder key={e.company + e.role} show={e.placeholder} note={r.ui.placeholderNote}>
-                <Stack direction={{ xs: 'column', sm: 'row' }} sx={{ justifyContent: 'space-between' }}>
-                  <Typography sx={{ fontWeight: 600 }}>{e.role} — {e.company}</Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {e.period}{e.location ? ` · ${e.location}` : ''}
-                  </Typography>
-                </Stack>
-                <Box component="ul" sx={{ mt: 0.5, mb: 0, pl: 3 }}>
-                  {e.highlights.map((h) => (
-                    <Typography component="li" key={h} variant="body2" sx={{ lineHeight: 1.7 }}>{h}</Typography>
-                  ))}
+                <Box sx={{ borderLeft: `3px solid ${ACCENT}`, pl: 2, py: 0.25, breakInside: 'avoid' }}>
+                  <Stack direction="row" spacing={2} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+                    <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>
+                      {e.role}
+                      <Box component="span" sx={{ fontWeight: 400, color: 'text.secondary' }}> · {e.company}</Box>
+                    </Typography>
+                    <Typography variant="body2" sx={{ color: ACCENT, fontWeight: 500, whiteSpace: 'nowrap' }}>
+                      {e.period}
+                    </Typography>
+                  </Stack>
+                  {(e.location || e.workMode) && (
+                    <Stack direction="row" spacing={1} sx={{ alignItems: 'center', mt: 0.5 }}>
+                      {e.location && (
+                        <Typography variant="body2" color="text.secondary">{e.location}</Typography>
+                      )}
+                      {e.workMode && (
+                        <Chip label={e.workMode} size="small" variant="outlined" sx={{ height: 20, fontSize: 12 }} />
+                      )}
+                    </Stack>
+                  )}
+                  {e.highlights.length > 0 && (
+                    <Box component="ul" sx={{ mt: 0.75, mb: 0, pl: 3 }}>
+                      {e.highlights.map((h) => (
+                        <Typography component="li" key={h} variant="body2" sx={{ lineHeight: 1.7 }}>{h}</Typography>
+                      ))}
+                    </Box>
+                  )}
                 </Box>
               </Placeholder>
             ))}

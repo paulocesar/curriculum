@@ -10,6 +10,7 @@ export interface Experience {
   role: string;
   period: string;
   location?: string;
+  workMode?: string;
   highlights: string[];
   placeholder?: boolean;
 }
@@ -77,7 +78,7 @@ export const resume: Record<Lang, Resume> = {
       switchTo: 'Idioma',
       placeholderNote: 'Detalhes a completar a partir do LinkedIn',
     },
-    headline: 'Desenvolvedor de Software',
+    headline: 'Engenheiro de Software Senior',
     location: 'São Paulo, Brasil',
     summary: [
       'Olá! Sou desenvolvedor de software apaixonado por construir ferramentas simples, robustas e bem pensadas. Tenho experiência no desenvolvimento de aplicações web completas, do back-end ao front-end, e gosto de entender os problemas a fundo antes de propor soluções.',
@@ -86,12 +87,35 @@ export const resume: Record<Lang, Resume> = {
     experience: [
       {
         company: 'Dealerlogix',
-        role: 'Desenvolvedor de Software',
-        period: 'Atual',
-        highlights: [
-          'Desenvolvimento e manutenção de soluções de software para o setor automotivo.',
-        ],
-        placeholder: true,
+        role: 'Engenheiro de Software Senior',
+        period: '13+ anos',
+        location: 'Denver, Colorado, US',
+        workMode: 'Remoto',
+        highlights: [],
+      },
+      {
+        company: 'NNSolutions',
+        role: 'Engenheiro de Software',
+        period: '2 anos e 1 mês',
+        location: 'Salvador, Bahia, BR',
+        workMode: 'Presencial',
+        highlights: [],
+      },
+      {
+        company: 'NNSolutions',
+        role: 'Trainee em Desenvolvimento de Software',
+        period: '4 meses',
+        location: 'Salvador, Bahia, BR',
+        workMode: 'Presencial',
+        highlights: [],
+      },
+      {
+        company: 'Instituto Recôncavo de Tecnologia',
+        role: 'Trainee em Desenvolvimento de Software',
+        period: '2 meses',
+        location: 'Salvador, Bahia, BR',
+        workMode: 'Presencial',
+        highlights: [],
       },
     ],
     skills: [
@@ -133,7 +157,7 @@ export const resume: Record<Lang, Resume> = {
       switchTo: 'Language',
       placeholderNote: 'Details to be completed from LinkedIn',
     },
-    headline: 'Software Developer',
+    headline: 'Senior Software Engineer',
     location: 'São Paulo, Brazil',
     summary: [
       "Hi! I'm a software developer who loves building simple, robust and thoughtfully designed tools. I have experience developing full web applications, from back end to front end, and I like to understand problems deeply before proposing solutions.",
@@ -142,12 +166,35 @@ export const resume: Record<Lang, Resume> = {
     experience: [
       {
         company: 'Dealerlogix',
-        role: 'Software Developer',
-        period: 'Present',
-        highlights: [
-          'Building and maintaining software solutions for the automotive industry.',
-        ],
-        placeholder: true,
+        role: 'Senior Software Engineer',
+        period: '13+ years',
+        location: 'Denver, Colorado, US',
+        workMode: 'Remote',
+        highlights: [],
+      },
+      {
+        company: 'NNSolutions',
+        role: 'Software Engineer',
+        period: '2 years, 1 month',
+        location: 'Salvador, Bahia, BR',
+        workMode: 'On-site',
+        highlights: [],
+      },
+      {
+        company: 'NNSolutions',
+        role: 'Software Development Trainee',
+        period: '4 months',
+        location: 'Salvador, Bahia, BR',
+        workMode: 'On-site',
+        highlights: [],
+      },
+      {
+        company: 'Instituto Recôncavo de Tecnologia',
+        role: 'Software Development Trainee',
+        period: '2 months',
+        location: 'Salvador, Bahia, BR',
+        workMode: 'On-site',
+        highlights: [],
       },
     ],
     skills: [
