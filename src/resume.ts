@@ -94,7 +94,7 @@ export const resume: Record<Lang, Resume> = {
     location: 'São Paulo, Brasil',
     summary: [
       'Olá! Sou desenvolvedor de software apaixonado por construir ferramentas simples, robustas e bem pensadas. Tenho experiência no desenvolvimento de aplicações web completas, do back-end ao front-end, e gosto de entender os problemas a fundo antes de propor soluções.',
-      'Fora do trabalho, mantenho projetos open source em diversas linguagens — de Go e Rust a C e Zig — o que me mantém curioso, atualizado e sempre aprendendo. Valorizo colaboração, comunicação clara e código que outras pessoas tenham prazer em manter.',
+      'Fora do trabalho, mantenho projetos open source em diversas linguagens — de Go a Zig — o que me mantém curioso, atualizado e sempre aprendendo. Valorizo colaboração, comunicação clara e código que outras pessoas tenham prazer em manter.',
     ],
     experience: [
       {
@@ -167,11 +167,16 @@ export const resume: Record<Lang, Resume> = {
       { level: 'Baixo', note: 'Usado para fazer projetos pessoais ou aprendizado' },
     ],
     projects: [
-      { name: 'go-bigbluebutton', url: projectUrl('go-bigbluebutton'), tech: 'Go', description: 'Cliente em Go para a API do BigBlueButton, plataforma de webconferência.' },
-      { name: 'neovim-db', url: projectUrl('neovim-db'), tech: 'JavaScript', description: 'Plugin de banco de dados para o Neovim, permitindo executar consultas direto do editor.' },
-      { name: 'transfer', url: projectUrl('transfer'), tech: 'Go', description: 'Ferramenta para transferência de arquivos.' },
-      { name: 'zim', url: projectUrl('zim'), tech: 'Zig', description: 'Editor de texto no estilo Vim escrito em Zig.' },
-      { name: 'rss', url: projectUrl('rss'), tech: 'JavaScript', description: 'Leitor de RSS para o terminal.' },
+      { name: 'neovim-db', url: projectUrl('neovim-db'), tech: 'JavaScript', description: 'Plugin remoto para o Neovim que executa consultas SQL direto do editor em MSSQL, MySQL, PostgreSQL, Oracle e SQLite, com várias conexões configuráveis.' },
+      { name: 'node-bigbluebutton', url: projectUrl('node-bigbluebutton'), tech: 'JavaScript', description: 'Biblioteca Node.js publicada no npm que integra aplicações à API de webconferência do BigBlueButton: links assinados e requisições com callbacks ou promises.' },
+      { name: 'zim', url: projectUrl('zim'), tech: 'Zig', description: 'Editor de texto modal inspirado no Vim, escrito em Zig: gap buffer, desfazer/refazer, modos Normal, Inserção, Visual e Comando, e renderização por diff de células.' },
+      { name: 'go-bigbluebutton', url: projectUrl('go-bigbluebutton'), tech: 'Go', description: 'Cliente em Go para a API do BigBlueButton, com assinatura SHA-1 das chamadas e leitura das respostas XML.' },
+      { name: 'db-repl', url: projectUrl('db-repl'), tech: 'JavaScript', description: 'REPL de terminal para MSSQL, PostgreSQL, MySQL/MariaDB e SQLite, com troca de banco por comando e saída em tabela, CSV, Markdown ou JSON.' },
+      { name: 'c', url: projectUrl('c'), tech: 'JavaScript', description: 'Editor de texto minimalista para terminal em Node.js, com atalhos modais e renderização por códigos de escape ANSI.' },
+      { name: 'homeland', url: projectUrl('homeland'), tech: 'JavaScript', description: 'Jogo 2D no navegador com PixiJS: mapa gerado aleatoriamente, coleta de recursos, crafting, diálogos e busca de caminhos.' },
+      { name: 'transfer', url: projectUrl('transfer'), tech: 'Go', description: 'Utilitário de linha de comando em Go para copiar arquivos entre máquinas via TCP.' },
+      { name: 'iva', url: projectUrl('iva'), tech: 'C++', description: 'Interface homem-máquina com avatar 3D controlado por gestos, usando Kinect (libfreenect), OpenCV e Ogre3D.' },
+      { name: 'ocr', url: projectUrl('ocr'), tech: 'C++ / Qt', description: 'Servidor de OCR via socket que baixa PDFs e imagens, converte com ImageMagick e extrai o texto página a página com Tesseract.' },
     ],
     education: [
       {
@@ -203,7 +208,7 @@ export const resume: Record<Lang, Resume> = {
     location: 'São Paulo, Brazil',
     summary: [
       "Hi! I'm a software developer who loves building simple, robust and thoughtfully designed tools. I have experience developing full web applications, from back end to front end, and I like to understand problems deeply before proposing solutions.",
-      'Outside of work, I maintain open source projects in several languages — from Go and Rust to C and Zig — which keeps me curious, up to date and always learning. I value collaboration, clear communication and code that other people enjoy maintaining.',
+      'Outside of work, I maintain open source projects in several languages — from Go to Zig — which keeps me curious, up to date and always learning. I value collaboration, clear communication and code that other people enjoy maintaining.',
     ],
     experience: [
       {
@@ -276,11 +281,16 @@ export const resume: Record<Lang, Resume> = {
       { level: 'Basic', note: 'Used for personal projects or learning' },
     ],
     projects: [
-      { name: 'go-bigbluebutton', url: projectUrl('go-bigbluebutton'), tech: 'Go', description: 'Go client for the API of BigBlueButton, the web conferencing platform.' },
-      { name: 'neovim-db', url: projectUrl('neovim-db'), tech: 'JavaScript', description: 'Database plugin for Neovim that runs queries straight from the editor.' },
-      { name: 'transfer', url: projectUrl('transfer'), tech: 'Go', description: 'File transfer tool.' },
-      { name: 'zim', url: projectUrl('zim'), tech: 'Zig', description: 'Vim-like text editor written in Zig.' },
-      { name: 'rss', url: projectUrl('rss'), tech: 'JavaScript', description: 'Terminal RSS reader.' },
+      { name: 'neovim-db', url: projectUrl('neovim-db'), tech: 'JavaScript', description: 'Neovim remote plugin that runs SQL queries straight from the editor against MSSQL, MySQL, PostgreSQL, Oracle and SQLite, with multiple configurable connections.' },
+      { name: 'node-bigbluebutton', url: projectUrl('node-bigbluebutton'), tech: 'JavaScript', description: 'Node.js library published on npm that connects applications to the BigBlueButton web conferencing API: signed links and requests with callbacks or promises.' },
+      { name: 'zim', url: projectUrl('zim'), tech: 'Zig', description: 'Vim-inspired modal text editor written in Zig: gap buffer, undo/redo, Normal, Insert, Visual and Command modes, and cell-diff rendering.' },
+      { name: 'go-bigbluebutton', url: projectUrl('go-bigbluebutton'), tech: 'Go', description: 'Go client for the BigBlueButton API, with SHA-1 call signing and XML response parsing.' },
+      { name: 'db-repl', url: projectUrl('db-repl'), tech: 'JavaScript', description: 'Terminal REPL for MSSQL, PostgreSQL, MySQL/MariaDB and SQLite, with per-command database switching and table, CSV, Markdown or JSON output.' },
+      { name: 'c', url: projectUrl('c'), tech: 'JavaScript', description: 'Minimal terminal text editor in Node.js, with modal shortcuts and rendering through ANSI escape codes.' },
+      { name: 'homeland', url: projectUrl('homeland'), tech: 'JavaScript', description: '2D browser game built with PixiJS: randomly generated map, resource gathering, crafting, dialogues and pathfinding.' },
+      { name: 'transfer', url: projectUrl('transfer'), tech: 'Go', description: 'Command-line tool in Go for copying files between machines over TCP.' },
+      { name: 'iva', url: projectUrl('iva'), tech: 'C++', description: 'Human-machine interface with a gesture-controlled 3D avatar, built with Kinect (libfreenect), OpenCV and Ogre3D.' },
+      { name: 'ocr', url: projectUrl('ocr'), tech: 'C++ / Qt', description: 'Socket-based OCR server that downloads PDFs and images, converts them with ImageMagick and extracts text page by page with Tesseract.' },
     ],
     education: [
       {
