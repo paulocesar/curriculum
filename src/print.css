@@ -1,0 +1,6 @@
+@media print {
+  @page { margin: 12mm; }
+  body { background: white !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  .MuiContainer-root { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+}

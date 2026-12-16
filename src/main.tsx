@@ -5,6 +5,7 @@ import CssBaseline from '@mui/material/CssBaseline'
 import Box from '@mui/material/Box'
 import Container from '@mui/material/Container'
 import App from './App.tsx'
+import './print.css'
 
 const themeLight = createTheme({
   palette: {
