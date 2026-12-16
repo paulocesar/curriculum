@@ -1,0 +1,55 @@
+# CLAUDE.md
+
+Personal résumé (curriculum) as a single-page React app, bilingual in Brazilian
+Portuguese (`pt`) and English (`en`), designed to be printed / saved as PDF from
+the browser.
+
+## Stack
+
+- Vite 8 + React 19 + TypeScript 6
+- MUI 9 (`@mui/material`) with Emotion; styling is done inline via `sx` props
+- No router, no state library, no tests
+
+## Commands
+
+```sh
+npm run dev      # dev server on 0.0.0.0:5173 (host "workspace" is allowed)
+npm run build    # tsc -b && vite build -> dist/
+npm run lint     # eslint .
+npm run preview  # serve the built dist/
+```
+
+Before reporting a change as done, run `npm run build` and `npm run lint`.
+
+## Layout
+
+- `src/resume.ts` — **all content**: types, `contact` (shared by both
+  languages), `resume.pt` / `resume.en` (headline, summary, experience, skills,
+  skill-level glossary, projects, education, languages, and `ui` strings), and
+  `detectLang()` (localStorage `lang`, else browser language).
+- `src/App.tsx` — rendering only: header, sections, language toggle and print
+  button. Small local components `Section` and `Placeholder`; `ACCENT` color and
+  the shared `sideBar` style live here.
+- `src/main.tsx` — theme (light, gray page background) and the white
+  `Container` card.
+- `src/print.css` — print rules; anything with class `no-print` is hidden when
+  printing. Sections use `breakInside: 'avoid'`.
+
+## Conventions
+
+- **Content changes go in `src/resume.ts`, never hard-coded in `App.tsx`.**
+- **Keep `pt` and `en` in sync.** Any change to text or data in one language
+  must be mirrored in the other in the same change, even if only one language
+  was mentioned. New UI labels go in both `ui` blocks (and in the `Resume.ui`
+  type). If a translation is ambiguous (job titles, proper nouns), pick the best
+  option and tell the user.
+- Entries with `placeholder: true` are still missing real details (to be taken
+  from LinkedIn) and render with a dashed outline; remove the flag once filled.
+- Keep the print layout in mind: check that new UI controls get `no-print` and
+  that blocks don't split awkwardly across pages.
+- Code, comments and commit messages are in English.
+
+## Git
+
+- Never `git commit` or `git push` unless the user explicitly asks; a request to
+  commit is not a request to push. Leave changes in the working tree for review.
