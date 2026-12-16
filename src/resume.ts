@@ -29,6 +29,16 @@ export interface Project {
   description: string;
 }
 
+export interface SkillLevel {
+  level: string;
+  items: string[];
+}
+
+export interface SkillGroup {
+  group: string;
+  levels: SkillLevel[];
+}
+
 export interface Resume {
   ui: {
     title: string;
@@ -46,7 +56,9 @@ export interface Resume {
   location: string;
   summary: string[];
   experience: Experience[];
-  skills: { group: string; items: string[] }[];
+  skills: SkillGroup[];
+  // Glossary shown under the skills section: what each level means.
+  skillLevels: { level: string; note: string }[];
   projects: Project[];
   education: Education[];
   languages: { name: string; level: string }[];
@@ -119,10 +131,40 @@ export const resume: Record<Lang, Resume> = {
       },
     ],
     skills: [
-      { group: 'Linguagens', items: ['JavaScript', 'TypeScript', 'Go', 'Rust', 'C', 'Zig', 'Lua'] },
-      { group: 'Front-end', items: ['React', 'Material UI', 'Meteor', 'HTML', 'CSS'] },
-      { group: 'Back-end e dados', items: ['Node.js', 'APIs REST', 'Bancos de dados SQL'] },
-      { group: 'Ferramentas', items: ['Git', 'Linux', 'Neovim', 'Vite'] },
+      {
+        group: 'Linguagens',
+        levels: [
+          { level: 'Avançado', items: ['JavaScript', 'SQL Server'] },
+          { level: 'Intermediário', items: ['C#', 'TypeScript', 'Contextos de IA (Claude Code)'] },
+          { level: 'Baixo', items: ['Go', 'Rust', 'C', 'Zig', 'Lua'] },
+        ],
+      },
+      {
+        group: 'Front-end',
+        levels: [
+          { level: 'Avançado', items: ['HTML', 'CSS'] },
+          { level: 'Intermediário', items: ['React', 'Material UI'] },
+        ],
+      },
+      {
+        group: 'Back-end e dados',
+        levels: [
+          { level: 'Avançado', items: ['Node.js', 'APIs REST', 'Bancos de dados SQL'] },
+        ],
+      },
+      {
+        group: 'Ferramentas',
+        levels: [
+          { level: 'Avançado', items: ['Git', 'Linux/Mac', 'Neovim'] },
+          { level: 'Intermediário', items: ['Windows'] },
+          { level: 'Baixo', items: ['Vite'] },
+        ],
+      },
+    ],
+    skillLevels: [
+      { level: 'Avançado', note: 'Uso diário e intensivo' },
+      { level: 'Intermediário', note: 'Uso regular para corrigir bugs e implementar algumas features' },
+      { level: 'Baixo', note: 'Usado para fazer projetos pessoais ou aprendizado' },
     ],
     projects: [
       { name: 'go-bigbluebutton', url: projectUrl('go-bigbluebutton'), tech: 'Go', description: 'Cliente em Go para a API do BigBlueButton, plataforma de webconferência.' },
@@ -198,10 +240,40 @@ export const resume: Record<Lang, Resume> = {
       },
     ],
     skills: [
-      { group: 'Languages', items: ['JavaScript', 'TypeScript', 'Go', 'Rust', 'C', 'Zig', 'Lua'] },
-      { group: 'Front end', items: ['React', 'Material UI', 'Meteor', 'HTML', 'CSS'] },
-      { group: 'Back end & data', items: ['Node.js', 'REST APIs', 'SQL databases'] },
-      { group: 'Tooling', items: ['Git', 'Linux', 'Neovim', 'Vite'] },
+      {
+        group: 'Languages',
+        levels: [
+          { level: 'Advanced', items: ['JavaScript', 'SQL Server'] },
+          { level: 'Intermediate', items: ['C#', 'TypeScript', 'AI contexts (Claude Code)'] },
+          { level: 'Basic', items: ['Go', 'Rust', 'C', 'Zig', 'Lua'] },
+        ],
+      },
+      {
+        group: 'Front end',
+        levels: [
+          { level: 'Advanced', items: ['HTML', 'CSS'] },
+          { level: 'Intermediate', items: ['React', 'Material UI'] },
+        ],
+      },
+      {
+        group: 'Back end & data',
+        levels: [
+          { level: 'Advanced', items: ['Node.js', 'REST APIs', 'SQL databases'] },
+        ],
+      },
+      {
+        group: 'Tooling',
+        levels: [
+          { level: 'Advanced', items: ['Git', 'Linux/Mac', 'Neovim'] },
+          { level: 'Intermediate', items: ['Windows'] },
+          { level: 'Basic', items: ['Vite'] },
+        ],
+      },
+    ],
+    skillLevels: [
+      { level: 'Advanced', note: 'Daily, intensive use' },
+      { level: 'Intermediate', note: 'Regular use to fix bugs and build some features' },
+      { level: 'Basic', note: 'Used for personal projects or learning' },
     ],
     projects: [
       { name: 'go-bigbluebutton', url: projectUrl('go-bigbluebutton'), tech: 'Go', description: 'Go client for the API of BigBlueButton, the web conferencing platform.' },

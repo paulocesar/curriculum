@@ -13,6 +13,8 @@ import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import { contact, detectLang, resume, type Lang } from './resume.ts';
 
 const ACCENT = '#36383E';
+// Light gray side bar shared by experience entries and skill groups.
+const sideBar = { borderLeft: '3px solid #d0d0d0', pl: 2, py: 0.25, breakInside: 'avoid' } as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -106,7 +108,7 @@ function App() {
           <Stack spacing={2}>
             {r.experience.map((e) => (
               <Placeholder key={e.company + e.role} show={e.placeholder} note={r.ui.placeholderNote}>
-                <Box sx={{ borderLeft: '3px solid #d0d0d0', pl: 2, py: 0.25, breakInside: 'avoid' }}>
+                <Box sx={sideBar}>
                   <Stack direction="row" spacing={2} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
                     <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>
                       {e.role}
@@ -140,18 +142,34 @@ function App() {
         </Section>
 
         <Section title={r.ui.skills}>
-          <Stack spacing={1.5}>
+          <Stack spacing={2}>
             {r.skills.map((s) => (
-              <Grid container key={s.group} spacing={1} sx={{ alignItems: 'center' }}>
-                <Grid size={{ xs: 12, sm: 3 }}>
-                  <Typography variant="body2" sx={{ fontWeight: 600 }}>{s.group}</Typography>
-                </Grid>
-                <Grid size={{ xs: 12, sm: 9 }} sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
-                  {s.items.map((i) => <Chip key={i} label={i} size="small" variant="outlined" />)}
-                </Grid>
-              </Grid>
+              <Box key={s.group} sx={sideBar}>
+                <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>{s.group}</Typography>
+                <Stack spacing={1} sx={{ mt: 0.75 }}>
+                  {s.levels.map((l) => (
+                    <Grid container key={l.level} spacing={1} sx={{ alignItems: 'baseline' }}>
+                      <Grid size={{ xs: 12, sm: 3 }}>
+                        <Typography variant="body2" sx={{ color: ACCENT, fontWeight: 500 }}>{l.level}</Typography>
+                      </Grid>
+                      <Grid size={{ xs: 12, sm: 9 }} sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
+                        {l.items.map((i) => <Chip key={i} label={i} size="small" variant="outlined" />)}
+                      </Grid>
+                    </Grid>
+                  ))}
+                </Stack>
+              </Box>
             ))}
           </Stack>
+          <Box component="dl" sx={{ mt: 2, mb: 0, breakInside: 'avoid' }}>
+            {r.skillLevels.map((l) => (
+              <Typography key={l.level} component="div" variant="caption" color="text.secondary" sx={{ lineHeight: 1.6 }}>
+                <Box component="dt" sx={{ display: 'inline', fontWeight: 600, color: ACCENT }}>{l.level}</Box>
+                {': '}
+                <Box component="dd" sx={{ display: 'inline', m: 0 }}>{l.note}</Box>
+              </Typography>
+            ))}
+          </Box>
         </Section>
 
         <Section title={r.ui.projects}>
