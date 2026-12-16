@@ -106,7 +106,7 @@ function App() {
           <Stack spacing={2}>
             {r.experience.map((e) => (
               <Placeholder key={e.company + e.role} show={e.placeholder} note={r.ui.placeholderNote}>
-                <Box sx={{ borderLeft: `3px solid ${ACCENT}`, pl: 2, py: 0.25, breakInside: 'avoid' }}>
+                <Box sx={{ borderLeft: '3px solid #d0d0d0', pl: 2, py: 0.25, breakInside: 'avoid' }}>
                   <Stack direction="row" spacing={2} sx={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
                     <Typography sx={{ fontWeight: 600, lineHeight: 1.4 }}>
                       {e.role}
