@@ -180,10 +180,9 @@ export const resume: Record<Lang, Resume> = {
     ],
     education: [
       {
-        institution: 'Instituição de ensino',
-        degree: 'Curso / Graduação',
-        period: 'Ano de início – Ano de conclusão',
-        placeholder: true,
+        institution: 'Universidade Federal da Bahia',
+        degree: 'Bacharelado em Ciência da Computação',
+        period: '2006 – 2011',
       },
     ],
     languages: [
@@ -294,10 +293,9 @@ export const resume: Record<Lang, Resume> = {
     ],
     education: [
       {
-        institution: 'Institution',
-        degree: 'Degree / Course',
-        period: 'Start year – End year',
-        placeholder: true,
+        institution: 'Universidade Federal da Bahia',
+        degree: 'Bachelor of Computer Science',
+        period: '2006 – 2011',
       },
     ],
     languages: [
