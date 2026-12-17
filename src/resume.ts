@@ -150,6 +150,7 @@ export const resume: Record<Lang, Resume> = {
         group: 'Back-end e dados',
         levels: [
           { level: 'Avançado', items: ['Node.js', 'APIs REST', 'Bancos de dados SQL'] },
+          { level: 'Intermediário', items: ['.NET', 'ZeroMQ', 'Redis'] },
         ],
       },
       {
@@ -263,6 +264,7 @@ export const resume: Record<Lang, Resume> = {
         group: 'Back end & data',
         levels: [
           { level: 'Advanced', items: ['Node.js', 'REST APIs', 'SQL databases'] },
+          { level: 'Intermediate', items: ['.NET', 'ZeroMQ', 'Redis'] },
         ],
       },
       {
