@@ -13,4 +13,12 @@ export default defineConfig({
     port: 5173,
     allowedHosts: ['workspace'],
   },
+  build: {
+    // The production build is the content of the GitHub Pages site
+    // (https://paulocesar.github.io), a sibling git repository.
+    outDir: '../paulocesar.github.io',
+    // outDir is outside the project root, so emptying it must be explicit.
+    // Vite keeps the .git folder when emptying.
+    emptyOutDir: true,
+  },
 })

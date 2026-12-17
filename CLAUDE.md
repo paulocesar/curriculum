@@ -14,10 +14,15 @@ the browser.
 
 ```sh
 npm run dev      # dev server on 0.0.0.0:5173 (host "workspace" is allowed)
-npm run build    # tsc -b && vite build -> dist/
+npm run build    # tsc -b && vite build -> ../paulocesar.github.io/
 npm run lint     # eslint .
-npm run preview  # serve the built dist/
+npm run preview  # serve the production build
 ```
+
+The production build goes to `../paulocesar.github.io`, a separate git repo
+that is the GitHub Pages site (https://paulocesar.github.io). Each build empties
+that folder (keeping its `.git`) and rewrites it, so building changes that repo's
+working tree. Commit/push there only when the user asks.
 
 Before reporting a change as done, run `npm run build` and `npm run lint`.
 
