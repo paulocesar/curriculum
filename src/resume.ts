@@ -93,8 +93,9 @@ export const resume: Record<Lang, Resume> = {
     headline: 'Engenheiro de Software Senior',
     location: 'São Paulo, Brasil',
     summary: [
-      'Olá! Sou desenvolvedor de software apaixonado por construir ferramentas simples, robustas e bem pensadas. Tenho experiência no desenvolvimento de aplicações web completas, do back-end ao front-end, e gosto de entender os problemas a fundo antes de propor soluções.',
-      'Fora do trabalho, mantenho projetos open source em diversas linguagens — de Go a Zig — o que me mantém curioso, atualizado e sempre aprendendo. Valorizo colaboração, comunicação clara e código que outras pessoas tenham prazer em manter.',
+      'Sou engenheiro de software e, há mais de 13 anos, participo do design, da implementação e da modernização de uma plataforma web da Dealerlogix usada por mais de 500 concessionárias nos Estados Unidos. Por fazermos parte de uma equipe pequena, de quatro desenvolvedores, todos atuamos como full stack e DevOps, o que me deu a oportunidade de contribuir em praticamente todas as áreas da aplicação: do design de interfaces e da otimização de JavaScript no cliente a APIs para parceiros, otimização de consultas em SQL Server, ETL para relatórios, chat em tempo real e a manutenção de cerca de 30 servidores.',
+      'Ao longo desse tempo, colaborei em integrações e certificações com montadoras como General Motors (OnStar), Ford, BMW, Nissan/Infiniti, Audi, Hyundai e Kia, e com sistemas de gestão de concessionárias (DMS) como CDK, Reynolds, DealerBuilt, PBS, AutoMate e Autosoft, apoiando também as reuniões de certificação na identificação de problemas. Procuro estar disponível para o que a equipe precisar e assumir a responsabilidade pelas entregas. Recentemente, tenho incorporado o Claude Code ao planejamento, à revisão e à implementação do trabalho.',
+      'Fora do trabalho, procuro sempre aprender uma nova linguagem ou ferramenta, buscando incorporar novos conceitos de programação ao meu trabalho. Valorizo a colaboração, a comunicação clara e um código que outras pessoas tenham prazer em manter.',
     ],
     experience: [
       {
@@ -207,8 +208,9 @@ export const resume: Record<Lang, Resume> = {
     headline: 'Senior Software Engineer',
     location: 'São Paulo, Brazil',
     summary: [
-      "Hi! I'm a software developer who loves building simple, robust and thoughtfully designed tools. I have experience developing full web applications, from back end to front end, and I like to understand problems deeply before proposing solutions.",
-      'Outside of work, I maintain open source projects in several languages — from Go to Zig — which keeps me curious, up to date and always learning. I value collaboration, clear communication and code that other people enjoy maintaining.',
+      "I'm a software engineer, and for more than 13 years I have taken part in designing, building and modernizing a Dealerlogix web platform used by more than 500 car dealerships across the United States. As part of a small team of four developers, we all work as full-stack and DevOps engineers, which has given me the chance to contribute to nearly every area of the application: from UI design and client-side JavaScript optimization to partner APIs, SQL Server query tuning, ETL for reporting, real-time chat and the upkeep of around 30 servers.",
+      'Over the years, I have collaborated on integrations and certifications with automakers such as General Motors (OnStar), Ford, BMW, Nissan/Infiniti, Audi, Hyundai and Kia, and with dealer management systems (DMS) such as CDK, Reynolds, DealerBuilt, PBS, AutoMate and Autosoft, also supporting certification meetings by helping to identify issues. I try to be available for whatever the team needs and to take ownership of deliveries. Recently, I have been bringing Claude Code into planning, code review and implementation.',
+      'Outside of work, I always try to learn a new language or tool, looking to bring new programming concepts into my work. I value collaboration, clear communication and code that other people enjoy maintaining.',
     ],
     experience: [
       {
