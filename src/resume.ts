@@ -137,7 +137,7 @@ export const resume: Record<Lang, Resume> = {
         group: 'Linguagens',
         levels: [
           { level: 'Avançado', items: ['JavaScript', 'SQL Server'] },
-          { level: 'Intermediário', items: ['C#', 'TypeScript', 'Contextos de IA (Claude Code)'] },
+          { level: 'Intermediário', items: ['C#', 'TypeScript', 'IA (Claude Code)'] },
           { level: 'Baixo', items: ['Go', 'Rust', 'C', 'Zig', 'Lua'] },
         ],
       },
@@ -252,7 +252,7 @@ export const resume: Record<Lang, Resume> = {
         group: 'Languages',
         levels: [
           { level: 'Advanced', items: ['JavaScript', 'SQL Server'] },
-          { level: 'Intermediate', items: ['C#', 'TypeScript', 'AI contexts (Claude Code)'] },
+          { level: 'Intermediate', items: ['C#', 'TypeScript', 'AI (Claude Code)'] },
           { level: 'Basic', items: ['Go', 'Rust', 'C', 'Zig', 'Lua'] },
         ],
       },
