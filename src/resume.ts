@@ -170,6 +170,7 @@ export const resume: Record<Lang, Resume> = {
       { level: 'Baixo', note: 'Usado para fazer projetos pessoais ou aprendizado' },
     ],
     projects: [
+      { name: 'autosetup', url: projectUrl('autosetup'), tech: 'Shell', description: 'Scripts idempotentes que preparam uma máquina Debian para desenvolvimento com um único comando: sudo, chaves SSH do GitHub, zsh, tmux e Neovim/Vim em três modos, com binários verificados por sha256 e testes automatizados no CI.' },
       { name: 'neovim-db', url: projectUrl('neovim-db'), tech: 'JavaScript', description: 'Plugin remoto para o Neovim que executa consultas SQL direto do editor em MSSQL, MySQL, PostgreSQL, Oracle e SQLite, com várias conexões configuráveis.' },
       { name: 'node-bigbluebutton', url: projectUrl('node-bigbluebutton'), tech: 'JavaScript', description: 'Biblioteca Node.js publicada no npm que integra aplicações à API de webconferência do BigBlueButton: links assinados e requisições com callbacks ou promises.' },
       { name: 'zim', url: projectUrl('zim'), tech: 'Zig', description: 'Editor de texto modal inspirado no Vim, escrito em Zig: gap buffer, desfazer/refazer, modos Normal, Inserção, Visual e Comando, e renderização por diff de células.' },
@@ -285,6 +286,7 @@ export const resume: Record<Lang, Resume> = {
       { level: 'Basic', note: 'Used for personal projects or learning' },
     ],
     projects: [
+      { name: 'autosetup', url: projectUrl('autosetup'), tech: 'Shell', description: 'Idempotent scripts that set up a Debian machine for development in a single command: sudo, GitHub SSH keys, zsh, tmux and Neovim/Vim in three modes, with sha256-verified binaries and automated tests in CI.' },
       { name: 'neovim-db', url: projectUrl('neovim-db'), tech: 'JavaScript', description: 'Neovim remote plugin that runs SQL queries straight from the editor against MSSQL, MySQL, PostgreSQL, Oracle and SQLite, with multiple configurable connections.' },
       { name: 'node-bigbluebutton', url: projectUrl('node-bigbluebutton'), tech: 'JavaScript', description: 'Node.js library published on npm that connects applications to the BigBlueButton web conferencing API: signed links and requests with callbacks or promises.' },
       { name: 'zim', url: projectUrl('zim'), tech: 'Zig', description: 'Vim-inspired modal text editor written in Zig: gap buffer, undo/redo, Normal, Insert, Visual and Command modes, and cell-diff rendering.' },
