@@ -28,6 +28,10 @@ Before reporting a change as done, verify without touching the Pages repo:
 `npx tsc -b && npx vite build --outDir dist && npm run lint` (`dist/` is
 git-ignored).
 
+A project hook (`.claude/settings.json` → `.claude/hooks/lint-edited-file.mjs`)
+runs `eslint --fix` on every file Claude edits or writes and reports what it
+cannot fix.
+
 ## Layout
 
 - `src/resume.ts` — **all content**: types, `contact` (shared by both
