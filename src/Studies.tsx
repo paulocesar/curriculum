@@ -127,8 +127,11 @@ export default function Studies() {
         <LangToggle lang={lang} onChange={setLang} label={ui.switchTo} />
       </Stack>
 
-      <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: ACCENT, mb: 3 }}>
+      <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: ACCENT, mb: 1 }}>
         {ui.studies}
+      </Typography>
+      <Typography color="text.secondary" sx={{ lineHeight: 1.7, mb: 3 }}>
+        {ui.studiesIntro}
       </Typography>
 
       {state.status === 'loading' && (

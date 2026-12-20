@@ -55,6 +55,7 @@ export interface Resume {
     resume: string;
     studiesTitle: string;
     studiesNav: string;
+    studiesIntro: string;
     subject: string;
     topic: string;
     loading: string;
@@ -106,6 +107,8 @@ export const resume: Record<Lang, Resume> = {
       resume: 'Currículo',
       studiesTitle: 'Estudos — Paulo César Gonçalves',
       studiesNav: 'Índice dos estudos',
+      studiesIntro:
+        'Esta página reúne minhas anotações de estudo, que são publicadas gradualmente à medida que os estudos avançam. Por esse motivo, alguns conteúdos podem estar incompletos ou em revisão. Agradeço a compreensão.',
       subject: 'Assunto',
       topic: 'Tópico',
       loading: 'Carregando estudos…',
@@ -234,6 +237,8 @@ export const resume: Record<Lang, Resume> = {
       resume: 'Résumé',
       studiesTitle: 'Studies — Paulo César Gonçalves',
       studiesNav: 'Study index',
+      studiesIntro:
+        'This page gathers my study notes, which are published gradually as my studies progress. For this reason, some content may be incomplete or under review. Thank you for your understanding.',
       subject: 'Subject',
       topic: 'Topic',
       loading: 'Loading studies…',

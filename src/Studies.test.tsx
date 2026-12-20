@@ -114,6 +114,14 @@ describe('Studies page', () => {
     expect(await screen.findByText('Nenhum estudo encontrado.')).toBeInTheDocument();
   });
 
+  it('explains that the notes are filled in gradually and may be incomplete', async () => {
+    render(<Studies />);
+    expect(screen.getByText(/publicadas gradualmente/)).toHaveTextContent(/incompletos/);
+
+    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByText(/published gradually/)).toHaveTextContent(/incomplete/);
+  });
+
   it('follows the language toggle and links back to the résumé', async () => {
     render(<Studies />);
     await screen.findByRole('navigation', { name: 'Índice dos estudos' });
