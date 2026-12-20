@@ -2,13 +2,16 @@
 
 Personal résumé (curriculum) as a single-page React app, bilingual in Brazilian
 Portuguese (`pt`) and English (`en`), designed to be printed / saved as PDF from
-the browser.
+the browser. A second page (`#/studies`) shows study notes read live from a
+GitHub gist.
 
 ## Stack
 
 - Vite 8 + React 19 + TypeScript 6
 - MUI 9 (`@mui/material`) with Emotion; styling is done inline via `sx` props
-- No router, no state library, no tests
+- No router (hash routing in `src/routes.ts`), no state library
+- `react-markdown` + `remark-gfm` render the study notes
+- Vitest + Testing Library (jsdom) for tests
 
 ## Commands
 
@@ -16,6 +19,7 @@ the browser.
 npm run dev      # dev server on 0.0.0.0:5173 (host "workspace" is allowed)
 npm run build    # tsc -b && vite build -> ../paulocesar.github.io/
 npm run lint     # eslint .
+npm test         # vitest run (npm run test:watch for watch mode)
 npm run preview  # serve the production build
 ```
 
@@ -25,8 +29,8 @@ that folder (keeping its `.git`) and rewrites it, so building changes that repo'
 working tree. Only the `/deploy` skill runs `npm run build` or touches that repo.
 
 Before reporting a change as done, verify without touching the Pages repo:
-`npx tsc -b && npx vite build --outDir dist && npm run lint` (`dist/` is
-git-ignored).
+`npm test && npx tsc -b && npx vite build --outDir dist && npm run lint`
+(`dist/` is git-ignored).
 
 A project hook (`.claude/settings.json` → `.claude/hooks/lint-edited-file.mjs`)
 runs `eslint --fix` on every file Claude edits or writes and reports what it
@@ -38,16 +42,39 @@ cannot fix.
   languages), `resume.pt` / `resume.en` (headline, summary, experience, skills,
   skill-level glossary, projects, education, languages, and `ui` strings), and
   `detectLang()` (localStorage `lang`, else browser language).
-- `src/App.tsx` — rendering only: header, sections, language toggle and print
-  button. Small local components `Section` and `Placeholder`; `ACCENT` color and
-  the shared `sideBar` style live here.
-- `src/main.tsx` — theme (light, gray page background) and the white
-  `Container` card.
+- `src/Root.tsx` — white page card; picks the page from the URL hash
+  (`useHashRoute` in `src/routes.ts`). The studies page is lazy-loaded so the
+  markdown renderer stays out of the résumé bundle.
+- `src/App.tsx` — résumé page, rendering only: header, sections, link to the
+  studies page, language toggle and print button. Small local components
+  `Section` and `Placeholder`; the shared `sideBar` style lives here.
+- `src/Studies.tsx` — studies page: sticky side index (md+) or sticky
+  subject/topic selects (small screens), sections rendered as markdown.
+- `src/studies.ts` — studies logic without React: gist id, `loadStudies()`
+  (fetches the gist API with `cache: 'no-store'` on every visit, keeps the last
+  good copy in localStorage as a fallback), file ordering/labels
+  (`001-System-Design.md` → "System Design", numbered files first by number,
+  only `.md`/`.markdown`), and `parseSections()` (splits at top-level `#`
+  headings, ignoring fenced code).
+- `src/useLang.ts`, `src/LangToggle.tsx`, `src/style.ts` — language state,
+  toggle and colors shared by both pages.
+- `src/main.tsx` — theme (light, gray page background).
+- `src/**/*.test.ts(x)` — tests next to the code; `src/test/setup.ts` adds
+  jest-dom matchers and clears DOM, localStorage and the hash after each test.
 - `src/print.css` — print rules; anything with class `no-print` is hidden when
   printing. Sections use `breakInside: 'avoid'`.
 
 ## Conventions
 
+- **TDD.** Every change to behavior or logic starts with a test that fails
+  (red), then the minimal code to pass it (green), then refactoring with the
+  tests still green. Run the test first and see it fail for the expected
+  reason before writing the implementation. Bug fixes start with a test that
+  reproduces the bug. Pure styling or content-only changes in `resume.ts` need
+  no new test, but the suite must still pass.
+- Prefer putting logic in plain functions (like `src/studies.ts`) and testing
+  them directly; component tests cover what the user sees and does. Mock
+  `fetch` in tests; never hit the network.
 - **Content changes go in `src/resume.ts`, never hard-coded in `App.tsx`.**
 - **Keep `pt` and `en` in sync.** Any change to text or data in one language
   must be mirrored in the other in the same change, even if only one language

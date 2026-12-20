@@ -51,6 +51,18 @@ export interface Resume {
     print: string;
     switchTo: string;
     placeholderNote: string;
+    studies: string;
+    resume: string;
+    studiesTitle: string;
+    studiesNav: string;
+    subject: string;
+    topic: string;
+    loading: string;
+    loadError: string;
+    retry: string;
+    staleNote: string;
+    noStudies: string;
+    viewSource: string;
   };
   headline: string;
   location: string;
@@ -90,6 +102,18 @@ export const resume: Record<Lang, Resume> = {
       print: 'Imprimir / PDF',
       switchTo: 'Idioma',
       placeholderNote: 'Detalhes a completar a partir do LinkedIn',
+      studies: 'Estudos',
+      resume: 'Currículo',
+      studiesTitle: 'Estudos — Paulo César Gonçalves',
+      studiesNav: 'Índice dos estudos',
+      subject: 'Assunto',
+      topic: 'Tópico',
+      loading: 'Carregando estudos…',
+      loadError: 'Não foi possível carregar os estudos do GitHub.',
+      retry: 'Tentar de novo',
+      staleNote: 'Não foi possível atualizar; mostrando a última versão salva.',
+      noStudies: 'Nenhum estudo encontrado.',
+      viewSource: 'Gist',
     },
     headline: 'Engenheiro de Software Senior',
     location: 'São Paulo, Brasil',
@@ -206,6 +230,18 @@ export const resume: Record<Lang, Resume> = {
       print: 'Print / PDF',
       switchTo: 'Language',
       placeholderNote: 'Details to be completed from LinkedIn',
+      studies: 'Studies',
+      resume: 'Résumé',
+      studiesTitle: 'Studies — Paulo César Gonçalves',
+      studiesNav: 'Study index',
+      subject: 'Subject',
+      topic: 'Topic',
+      loading: 'Loading studies…',
+      loadError: 'Could not load the studies from GitHub.',
+      retry: 'Try again',
+      staleNote: 'Could not update; showing the last saved version.',
+      noStudies: 'No studies found.',
+      viewSource: 'Gist',
     },
     headline: 'Senior Software Engineer',
     location: 'São Paulo, Brazil',

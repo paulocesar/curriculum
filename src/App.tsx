@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import Grid from '@mui/material/Grid';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -8,11 +8,12 @@ import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
-import ToggleButton from '@mui/material/ToggleButton';
-import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
-import { contact, detectLang, resume, type Lang } from './resume.ts';
+import LangToggle from './LangToggle.tsx';
+import { contact, resume } from './resume.ts';
+import { STUDIES_HREF } from './routes.ts';
+import { ACCENT, topLinkSx } from './style.ts';
+import { useLang } from './useLang.ts';
 
-const ACCENT = '#36383E';
 // Light gray side bar shared by experience entries and skill groups.
 const sideBar = { borderLeft: '3px solid #d0d0d0', pl: 2, py: 0.25, breakInside: 'avoid' } as const;
 
@@ -46,31 +47,23 @@ function Placeholder({ show, note, children }: { show?: boolean; note: string; c
 const headerLink = { color: 'white', textDecorationColor: 'rgba(255,255,255,0.4)' };
 
 function App() {
-  const [lang, setLang] = useState<Lang>(detectLang);
+  const [lang, setLang] = useLang();
   const r = resume[lang];
 
   useEffect(() => {
-    localStorage.setItem('lang', lang);
-    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
     document.title = r.ui.title;
-  }, [lang, r.ui.title]);
+  }, [r.ui.title]);
 
   return (
     <>
       <Stack direction="row" spacing={1} className="no-print" sx={{ justifyContent: 'flex-end', mb: 2 }}>
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          value={lang}
-          onChange={(_, v: Lang | null) => v && setLang(v)}
-          aria-label={r.ui.switchTo}
-        >
-          <ToggleButton value="pt" aria-label="Português (Brasil)">🇧🇷 PT</ToggleButton>
-          <ToggleButton value="en" aria-label="English">🇺🇸 EN</ToggleButton>
-        </ToggleButtonGroup>
-        <Button size="small" variant="outlined" onClick={() => window.print()}>
+        <Button size="small" variant="outlined" href={STUDIES_HREF} sx={topLinkSx}>
+          {r.ui.studies}
+        </Button>
+        <Button size="small" variant="outlined" onClick={() => window.print()} sx={topLinkSx}>
           {r.ui.print}
         </Button>
+        <LangToggle lang={lang} onChange={setLang} label={r.ui.switchTo} />
       </Stack>
 
       <Grid

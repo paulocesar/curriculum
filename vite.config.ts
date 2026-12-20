@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
@@ -20,5 +21,9 @@ export default defineConfig({
     // outDir is outside the project root, so emptying it must be explicit.
     // Vite keeps the .git folder when emptying.
     emptyOutDir: true,
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
   },
 })
