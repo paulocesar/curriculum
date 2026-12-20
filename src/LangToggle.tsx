@@ -1,7 +1,7 @@
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import type { Lang } from './resume.ts';
-import { TOP_BORDER } from './style.ts';
+import { TOP_BORDER, TOP_HOVER } from './style.ts';
 
 export default function LangToggle({
   lang,
@@ -26,6 +26,11 @@ export default function LangToggle({
         '& .MuiToggleButtonGroup-middleButton, & .MuiToggleButtonGroup-lastButton': {
           borderLeftColor: TOP_BORDER,
         },
+        // Same hover as the other top bar buttons. The hovered button is
+        // raised so its whole border, divider included, shows the hover color.
+        '& .MuiToggleButton-root:hover': { borderColor: TOP_HOVER.borderColor, zIndex: 1 },
+        // The selected button keeps its own background.
+        '& .MuiToggleButton-root:not(.Mui-selected):hover': { backgroundColor: TOP_HOVER.backgroundColor },
       }}
     >
       <ToggleButton value="pt" aria-label="Português (Brasil)">🇧🇷 PT</ToggleButton>
