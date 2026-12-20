@@ -12,16 +12,17 @@ afterEach(() => {
 });
 
 describe('Root', () => {
-  it('shows the résumé with a link to the studies page', () => {
+  // The studies link is hidden until the notes are ready to be shared; the
+  // page itself still opens at #/studies.
+  it('shows the résumé without a link to the studies page', () => {
     render(<Root />);
     expect(screen.getByRole('heading', { name: 'Sobre mim' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Estudos' })).toHaveAttribute('href', '#/studies');
+    expect(screen.queryByRole('link', { name: 'Estudos' })).not.toBeInTheDocument();
   });
 
-  it('puts the studies link, then print, then the language toggle in the top bar', () => {
+  it('puts print, then the language toggle in the top bar', () => {
     render(<Root />);
     const items = [
-      screen.getByRole('link', { name: 'Estudos' }),
       screen.getByRole('button', { name: 'Imprimir / PDF' }),
       screen.getByRole('group', { name: 'Idioma' }),
     ];

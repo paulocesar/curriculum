@@ -10,7 +10,7 @@ import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import LangToggle from './LangToggle.tsx';
 import { contact, resume } from './resume.ts';
-import { STUDIES_HREF } from './routes.ts';
+// import { STUDIES_HREF } from './routes.ts'; // re-enable with the studies link
 import { ACCENT, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
 
@@ -57,9 +57,11 @@ function App() {
   return (
     <>
       <Stack direction="row" spacing={1} className="no-print" sx={{ justifyContent: 'flex-end', mb: 2 }}>
+        {/* Studies link hidden until the notes are ready; the page still opens at #/studies.
         <Button size="small" variant="outlined" href={STUDIES_HREF} sx={topLinkSx}>
           {r.ui.studies}
         </Button>
+        */}
         <Button size="small" variant="outlined" onClick={() => window.print()} sx={topLinkSx}>
           {r.ui.print}
         </Button>

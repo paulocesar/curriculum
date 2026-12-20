@@ -46,7 +46,8 @@ cannot fix.
   (`useHashRoute` in `src/routes.ts`). The studies page is lazy-loaded so the
   markdown renderer stays out of the résumé bundle.
 - `src/App.tsx` — résumé page, rendering only: header, sections, link to the
-  studies page, language toggle and print button. Small local components
+  studies page (commented out until the notes are ready; the page still opens
+  at `#/studies`), language toggle and print button. Small local components
   `Section` and `Placeholder`; the shared `sideBar` style lives here.
 - `src/Studies.tsx` — studies page: sticky side index (md+) or sticky
   subject/topic selects (small screens), sections rendered as markdown.
