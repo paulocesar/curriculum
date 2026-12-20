@@ -71,3 +71,11 @@ and English versions in sync.
 repository published with GitHub Pages. The build empties that folder (keeping
 its `.git`) before writing to it. To check a build without touching it, run
 `npx vite build --outDir dist`.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The résumé content — the personal details, work history and other text in
+`src/resume.ts` — and the study notes in the gist are not covered by that
+license. They are mine; please do not republish them as your own.
