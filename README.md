@@ -1,75 +1,73 @@
-# React + TypeScript + Vite
+# Curriculum
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My résumé as a single-page web app, in Brazilian Portuguese and English, laid
+out to be printed or saved as PDF straight from the browser.
 
-Currently, two official plugins are available:
+Live at **https://paulocesar.github.io**.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Bilingual** — Portuguese (`pt`) and English (`en`). The language comes from
+  the last choice saved in the browser, or from the browser's language, and can
+  be switched with the toggle at the top of the page.
+- **Print-ready** — a print button and print rules that hide the on-screen
+  controls and keep sections from splitting across pages.
+- **Study notes** — a second page (`#/studies`) shows my study notes, written as
+  markdown files in a public
+  [GitHub gist](https://gist.github.com/paulocesar/7e03542cbe0d3d1a7c7ce8b187f8e41c).
+  They are fetched on every visit, so editing the gist updates the page without
+  a rebuild; the last copy loaded is kept as a fallback for when the fetch
+  fails.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Tech stack
 
-## Expanding the ESLint configuration
+- [Vite](https://vite.dev), [React](https://react.dev) and TypeScript
+- [MUI](https://mui.com) with Emotion for the UI
+- [react-markdown](https://github.com/remarkjs/react-markdown) with
+  `remark-gfm` for the study notes
+- [Vitest](https://vitest.dev) and Testing Library for tests
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Getting started
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Requires Node.js and npm.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```sh
+npm install
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+The dev server runs on port 5173.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Command              | What it does                                  |
+| -------------------- | --------------------------------------------- |
+| `npm run dev`        | Start the dev server                          |
+| `npm test`           | Run the tests once                            |
+| `npm run test:watch` | Run the tests in watch mode                   |
+| `npm run lint`       | Lint the code with ESLint                     |
+| `npm run build`      | Type-check and build the production site      |
+| `npm run preview`    | Serve the production build locally            |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Project structure
 
 ```
+src/
+  resume.ts      all résumé content, in both languages
+  App.tsx        résumé page
+  Studies.tsx    study notes page
+  studies.ts     gist loading and markdown parsing for the study notes
+  Root.tsx       page card and hash routing between the two pages
+  routes.ts      hash routing
+  useLang.ts     language state
+  LangToggle.tsx language toggle
+  print.css      print rules
+```
+
+To change the résumé's content, edit `src/resume.ts` and keep the Portuguese
+and English versions in sync.
+
+## Deployment
+
+`npm run build` writes the site to `../paulocesar.github.io`, a separate
+repository published with GitHub Pages. The build empties that folder (keeping
+its `.git`) before writing to it. To check a build without touching it, run
+`npx vite build --outDir dist`.
