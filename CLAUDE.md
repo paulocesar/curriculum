@@ -22,9 +22,11 @@ npm run preview  # serve the production build
 The production build goes to `../paulocesar.github.io`, a separate git repo
 that is the GitHub Pages site (https://paulocesar.github.io). Each build empties
 that folder (keeping its `.git`) and rewrites it, so building changes that repo's
-working tree. Commit/push there only when the user asks.
+working tree. Only the `/deploy` skill runs `npm run build` or touches that repo.
 
-Before reporting a change as done, run `npm run build` and `npm run lint`.
+Before reporting a change as done, verify without touching the Pages repo:
+`npx tsc -b && npx vite build --outDir dist && npm run lint` (`dist/` is
+git-ignored).
 
 ## Layout
 
@@ -56,5 +58,8 @@ Before reporting a change as done, run `npm run build` and `npm run lint`.
 
 ## Git
 
-- Never `git commit` or `git push` unless the user explicitly asks; a request to
-  commit is not a request to push. Leave changes in the working tree for review.
+- Never `git commit` or `git push` unless the user explicitly asks. Leave
+  changes in the working tree for review.
+- Skills (user-invoked only): `/commit` commits and pushes this repo only;
+  `/deploy` builds and commits + pushes `../paulocesar.github.io` straight to
+  its default branch.
