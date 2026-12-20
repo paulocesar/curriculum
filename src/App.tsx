@@ -83,7 +83,6 @@ function App() {
           </Typography>
           <Stack spacing={0.25}>
             <Link href={`mailto:${contact.email}`} sx={headerLink}>{contact.email}</Link>
-            <Link href={contact.phoneHref} sx={headerLink}>{contact.phone}</Link>
             <Link href={`https://${contact.site}`} target="_blank" rel="noreferrer" sx={headerLink}>{contact.site}</Link>
             <Link href={`https://${contact.github}`} target="_blank" rel="noreferrer" sx={headerLink}>{contact.github}</Link>
             <Link href={`https://www.${contact.linkedin}`} target="_blank" rel="noreferrer" sx={headerLink}>{contact.linkedin}</Link>
