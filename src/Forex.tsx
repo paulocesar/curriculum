@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { type FormEvent, type KeyboardEvent, useEffect, useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -13,12 +13,14 @@ import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import {
   ACCOUNT_CURRENCIES,
+  applyTemplate,
   calculatePosition,
   DEFAULT_FORM,
   type ForexForm,
   loadRates,
   loadSelectedTemplate,
   loadTemplates,
+  matchTemplate,
   numberForCopy,
   type LotUnit,
   PAIRS,
@@ -26,6 +28,7 @@ import {
   type Rates,
   rememberTemplate,
   saveTemplate,
+  stepTemplate,
 } from './forex.ts';
 import CopyButton from './CopyButton.tsx';
 import LangToggle from './LangToggle.tsx';
@@ -52,7 +55,9 @@ export default function Forex() {
   // The template chosen last time, if any, fills the form and puts the focus
   // on the stop loss: only the pips are left to type before pressing Enter.
   const [remembered] = useState(() => loadSelectedTemplate());
-  const [form, setForm] = useState<ForexForm>(remembered?.form ?? DEFAULT_FORM);
+  const [form, setForm] = useState<ForexForm>(() =>
+    remembered ? applyTemplate(DEFAULT_FORM, remembered.values) : DEFAULT_FORM,
+  );
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [templates, setTemplates] = useState(() => loadTemplates());
   const [template, setTemplate] = useState(remembered?.name ?? '');
@@ -85,8 +90,19 @@ export default function Forex() {
     };
   }, [attempt]);
 
-  const set = (key: keyof ForexForm) => (e: { target: { value: string } }) =>
-    setForm((f) => ({ ...f, [key]: e.target.value }));
+  /** Shows (and remembers for the next visit) a template, or none with ''. */
+  const selectTemplate = (name: string) => {
+    setTemplate(name);
+    rememberTemplate(name || null);
+  };
+
+  // Changing anything but the stop loss selects the template that matches
+  // the fields, or none.
+  const set = (key: keyof ForexForm) => (e: { target: { value: string } }) => {
+    const next = { ...form, [key]: e.target.value };
+    setForm(next);
+    if (key !== 'stopLossPips') selectTemplate(matchTemplate(next, templates, template));
+  };
 
   const calculate = (e: FormEvent) => {
     e.preventDefault();
@@ -98,14 +114,12 @@ export default function Forex() {
   const reset = () => {
     setForm(DEFAULT_FORM);
     setOutcome(null);
-    setTemplate('');
-    rememberTemplate(null);
+    selectTemplate('');
   };
 
   const chooseTemplate = (name: string) => {
-    setTemplate(name);
-    rememberTemplate(name);
-    setForm(templates[name]);
+    selectTemplate(name);
+    setForm((f) => applyTemplate(f, templates[name]));
     setFocusStopLoss((n) => n + 1);
     setOutcome(null);
   };
@@ -120,8 +134,7 @@ export default function Forex() {
     if (!name) return;
     saveTemplate(name, form);
     setTemplates(loadTemplates());
-    setTemplate(name);
-    rememberTemplate(name);
+    selectTemplate(name);
     closeSaveDialog();
   };
 
@@ -140,6 +153,17 @@ export default function Forex() {
     stopLossPips: ui.stopLoss,
   };
 
+  // ↑ / ↓ in a number field switch to the previous / next template instead of
+  // stepping the number. Fields with a list keep their own arrow keys.
+  const switchTemplateOnArrow = (e: KeyboardEvent) => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    if (e.ctrlKey || e.altKey || e.shiftKey || e.metaKey) return;
+    const names = Object.keys(templates);
+    if (names.length === 0) return;
+    e.preventDefault();
+    chooseTemplate(stepTemplate(names, template, e.key === 'ArrowDown' ? 1 : -1));
+  };
+
   const numberField = (key: NumberField) => (
     <TextField
       fullWidth
@@ -147,6 +171,7 @@ export default function Forex() {
       label={labels[key]}
       value={form[key]}
       onChange={set(key)}
+      onKeyDown={switchTemplateOnArrow}
       slotProps={{ htmlInput: { min: 0, step: 'any', inputMode: 'decimal' } }}
       inputRef={key === 'stopLossPips' ? stopLossRef : undefined}
     />
@@ -228,6 +253,7 @@ export default function Forex() {
                 label={ui.lotSize}
                 value={form.lotSize}
                 onChange={set('lotSize')}
+                onKeyDown={switchTemplateOnArrow}
                 slotProps={{ htmlInput: { min: 0, step: 'any', inputMode: 'decimal' } }}
                 sx={{ '& fieldset': { borderTopRightRadius: 0, borderBottomRightRadius: 0 } }}
               />
@@ -263,7 +289,7 @@ export default function Forex() {
             color="text.secondary"
             sx={{ order: { xs: 1, sm: 0 }, width: { xs: '100%', sm: 'auto' }, textAlign: 'right' }}
           >
-            {ui.enterHint}
+            {ui.keysHint}
           </Typography>
           <Button type="button" onClick={reset} sx={{ color: ACCENT, textDecoration: 'underline' }}>
             {ui.reset}

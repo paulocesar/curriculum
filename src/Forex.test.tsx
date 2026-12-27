@@ -123,7 +123,7 @@ describe('Forex page', () => {
     expect(screen.queryByText('Valor em risco')).not.toBeInTheDocument();
   });
 
-  it('saves a template and loads it back', async () => {
+  it('saves a template without the stop loss and loads it back', async () => {
     await renderReady();
     await choose('Par de moedas', 'USDJPY');
     await fill({ 'Tamanho da conta': '5000', 'Stop loss (pips)': '30' });
@@ -137,7 +137,7 @@ describe('Forex page', () => {
     await choose('Selecionar modelo', 'Iene');
     expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('USDJPY');
     expect(field('Tamanho da conta')).toHaveValue(5000);
-    expect(field('Stop loss (pips)')).toHaveValue(30);
+    expect(field('Stop loss (pips)')).toHaveValue(null);
   });
 
   it('shows an error with a retry button when the rates cannot be loaded', async () => {
@@ -246,8 +246,103 @@ describe('Forex page', () => {
     expect(screen.getByText('Preencha todos os campos com valores maiores que zero.')).toBeInTheDocument();
   });
 
-  it('shows a tip about Enter', async () => {
+  it('shows a tip about Enter and the arrows', async () => {
     await renderReady();
-    expect(screen.getByText('Dica: pressione Enter para calcular')).toBeInTheDocument();
+    expect(screen.getByText('Dica: Enter calcula; ↑ ↓ trocam o modelo')).toBeInTheDocument();
+  });
+
+  describe('arrow keys', () => {
+    const templateSelect = () => screen.getByRole('combobox', { name: 'Selecionar modelo' });
+
+    beforeEach(() => {
+      saveTemplate('A', { ...DEFAULT_FORM, accountSize: '5000', riskPercent: '1' });
+      saveTemplate('B', IENE);
+      saveTemplate('C', { ...DEFAULT_FORM, accountSize: '8000', riskPercent: '2' });
+    });
+
+    it('switch templates from a number field, wrapping at the ends, keeping the stop loss and focusing it', async () => {
+      await renderReady();
+      await userEvent.type(field('Stop loss (pips)'), '20');
+      await userEvent.click(field('Risco (%)'));
+      await userEvent.keyboard('{ArrowDown}');
+      expect(templateSelect()).toHaveTextContent('A');
+      expect(field('Tamanho da conta')).toHaveValue(5000);
+      await waitFor(() => expect(field('Stop loss (pips)')).toHaveFocus());
+      expect(field('Stop loss (pips)')).toHaveValue(20);
+
+      await userEvent.keyboard('{ArrowDown}');
+      expect(templateSelect()).toHaveTextContent('B');
+      expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('USDJPY');
+      await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+      expect(templateSelect()).toHaveTextContent('A');
+      await userEvent.keyboard('{ArrowUp}');
+      expect(templateSelect()).toHaveTextContent('C');
+      expect(field('Stop loss (pips)')).toHaveValue(20);
+    });
+
+    it('also work from the lot size field', async () => {
+      await renderReady();
+      await userEvent.click(field('Tamanho do lote'));
+      await userEvent.keyboard('{ArrowUp}');
+      expect(templateSelect()).toHaveTextContent('C');
+    });
+
+    it('keep working as usual in a field with a list', async () => {
+      await renderReady();
+      screen.getByRole('combobox', { name: 'Par de moedas' }).focus();
+      await userEvent.keyboard('{ArrowDown}');
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
+      // The open list hides the rest of the page from the accessibility tree.
+      expect(screen.getByRole('combobox', { name: 'Selecionar modelo', hidden: true })).not.toHaveTextContent(/[ABC]/);
+    });
+
+    it('do nothing with a modifier key', async () => {
+      await renderReady();
+      await userEvent.click(field('Risco (%)'));
+      await userEvent.keyboard('{Shift>}{ArrowDown}{/Shift}');
+      expect(templateSelect()).not.toHaveTextContent(/[ABC]/);
+    });
+  });
+
+  describe('matching templates', () => {
+    const templateSelect = () => screen.getByRole('combobox', { name: 'Selecionar modelo' });
+
+    it('selects the template matching the fields, or none', async () => {
+      saveTemplate('Iene', IENE);
+      saveTemplate('Euro', { ...DEFAULT_FORM, accountSize: '2000', riskPercent: '1' });
+      await renderReady();
+      await fill({ 'Tamanho da conta': '2000', 'Risco (%)': '1' });
+      expect(templateSelect()).toHaveTextContent('Euro');
+      await choose('Par de moedas', 'USDJPY');
+      expect(templateSelect()).not.toHaveTextContent(/Euro|Iene/);
+      await fill({ 'Tamanho da conta': '10000' });
+      expect(templateSelect()).toHaveTextContent('Iene');
+    });
+
+    it('keeps the template while only the stop loss changes', async () => {
+      saveTemplate('Iene', IENE);
+      rememberTemplate('Iene');
+      await renderReady();
+      await userEvent.keyboard('25');
+      expect(templateSelect()).toHaveTextContent('Iene');
+    });
+
+    it('remembers the matched template, or none, for the next reload', async () => {
+      saveTemplate('Iene', IENE);
+      rememberTemplate('Iene');
+      const first = await renderReady();
+      await fill({ 'Tamanho da conta': '999' });
+      first.unmount();
+
+      const second = await renderReady();
+      expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('EURUSD');
+      await choose('Par de moedas', 'USDJPY');
+      await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1' });
+      expect(templateSelect()).toHaveTextContent('Iene');
+      second.unmount();
+
+      await renderReady();
+      expect(templateSelect()).toHaveTextContent('Iene');
+    });
   });
 });

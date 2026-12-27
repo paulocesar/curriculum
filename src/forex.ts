@@ -143,18 +143,71 @@ export async function loadRates({
   }
 }
 
-/** Saved templates by name, sorted by name. */
-export function loadTemplates(storage: Storage = localStorage): Record<string, ForexForm> {
+/** What a template saves: every field but the stop loss, typed per trade. */
+export type TemplateValues = Omit<ForexForm, 'stopLossPips'>;
+
+export function templateValues(form: ForexForm | TemplateValues): TemplateValues {
+  const { pair, accountCurrency, accountSize, riskPercent, lotSize, lotUnit } = form;
+  return { pair, accountCurrency, accountSize, riskPercent, lotSize, lotUnit };
+}
+
+/** The form with a template's values and the stop loss already typed. */
+export function applyTemplate(form: ForexForm, values: TemplateValues): ForexForm {
+  return { ...templateValues(values), stopLossPips: form.stopLossPips };
+}
+
+/** Saved templates by name, sorted by name (a stop loss saved by older versions is dropped). */
+export function loadTemplates(storage: Storage = localStorage): Record<string, TemplateValues> {
   try {
-    const saved = JSON.parse(storage.getItem(TEMPLATES_KEY) ?? '{}') as Record<string, ForexForm>;
-    return Object.fromEntries(Object.entries(saved).sort(([a], [b]) => a.localeCompare(b)));
+    const saved = JSON.parse(storage.getItem(TEMPLATES_KEY) ?? '{}') as Record<string, TemplateValues>;
+    return Object.fromEntries(
+      Object.entries(saved)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([name, values]) => [name, templateValues(values)]),
+    );
   } catch {
     return {};
   }
 }
 
-export function saveTemplate(name: string, form: ForexForm, storage: Storage = localStorage) {
-  storage.setItem(TEMPLATES_KEY, JSON.stringify({ ...loadTemplates(storage), [name]: form }));
+export function saveTemplate(name: string, form: ForexForm | TemplateValues, storage: Storage = localStorage) {
+  storage.setItem(TEMPLATES_KEY, JSON.stringify({ ...loadTemplates(storage), [name]: templateValues(form) }));
+}
+
+/** Numbers compare by value ("1", "1.0" and "1,0" are equal); other text as is. */
+function sameNumber(a: string, b: string): boolean {
+  const x = Number(a.trim().replace(',', '.'));
+  const y = Number(b.trim().replace(',', '.'));
+  return a.trim() !== '' && b.trim() !== '' && Number.isFinite(x) && Number.isFinite(y) ? x === y : a.trim() === b.trim();
+}
+
+function sameValues(a: TemplateValues, b: TemplateValues): boolean {
+  return (
+    a.pair === b.pair &&
+    a.accountCurrency === b.accountCurrency &&
+    a.lotUnit === b.lotUnit &&
+    sameNumber(a.accountSize, b.accountSize) &&
+    sameNumber(a.riskPercent, b.riskPercent) &&
+    sameNumber(a.lotSize, b.lotSize)
+  );
+}
+
+/**
+ * The template matching the form (stop loss aside): `current` while it still
+ * matches, else the first match by name, else ''.
+ */
+export function matchTemplate(form: ForexForm, templates: Record<string, TemplateValues>, current: string): string {
+  const values = templateValues(form);
+  if (templates[current] && sameValues(templates[current], values)) return current;
+  return Object.keys(templates).find((name) => sameValues(templates[name], values)) ?? '';
+}
+
+/** The next (1) or previous (-1) template, wrapping at the ends. */
+export function stepTemplate(names: string[], current: string, direction: 1 | -1): string {
+  if (names.length === 0) return '';
+  const index = names.indexOf(current);
+  if (index < 0) return direction === 1 ? names[0] : names[names.length - 1];
+  return names[(index + direction + names.length) % names.length];
 }
 
 /**
@@ -178,13 +231,15 @@ export function rememberTemplate(name: string | null, storage: Storage = localSt
 }
 
 /** The remembered template, or null; a name no longer saved is forgotten. */
-export function loadSelectedTemplate(storage: Storage = localStorage): { name: string; form: ForexForm } | null {
+export function loadSelectedTemplate(
+  storage: Storage = localStorage,
+): { name: string; values: TemplateValues } | null {
   const name = storage.getItem(SELECTED_TEMPLATE_KEY);
   if (name === null) return null;
-  const form = loadTemplates(storage)[name];
-  if (!form) {
+  const values = loadTemplates(storage)[name];
+  if (!values) {
     rememberTemplate(null, storage);
     return null;
   }
-  return { name, form };
+  return { name, values };
 }

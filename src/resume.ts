@@ -78,7 +78,7 @@ export interface Resume {
     lotSize: string;
     lotUnits: Record<LotUnit, string>;
     calculate: string;
-    enterHint: string;
+    keysHint: string;
     reset: string;
     saveTemplate: string;
     selectTemplate: string;
@@ -163,7 +163,7 @@ export const resume: Record<Lang, Resume> = {
       lotSize: 'Tamanho do lote',
       lotUnits: { lots: 'Lotes', units: 'Unidades' },
       calculate: 'Calcular',
-      enterHint: 'Dica: pressione Enter para calcular',
+      keysHint: 'Dica: Enter calcula; ↑ ↓ trocam o modelo',
       reset: 'Reiniciar',
       saveTemplate: 'Salvar modelo',
       selectTemplate: 'Selecionar modelo',
@@ -326,7 +326,7 @@ export const resume: Record<Lang, Resume> = {
       lotSize: 'Lot size',
       lotUnits: { lots: 'Lots', units: 'Units' },
       calculate: 'Calculate',
-      enterHint: 'Tip: press Enter to calculate',
+      keysHint: 'Tip: Enter calculates; ↑ ↓ switch templates',
       reset: 'Reset',
       saveTemplate: 'Save template',
       selectTemplate: 'Select template',
