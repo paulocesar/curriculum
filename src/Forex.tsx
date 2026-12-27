@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
+import DialogContentText from '@mui/material/DialogContentText';
 import DialogTitle from '@mui/material/DialogTitle';
 import Grid from '@mui/material/Grid';
 import MenuItem from '@mui/material/MenuItem';
@@ -16,6 +17,7 @@ import {
   applyTemplate,
   calculatePosition,
   DEFAULT_FORM,
+  deleteTemplate,
   type ForexForm,
   loadRates,
   loadSelectedTemplate,
@@ -36,7 +38,7 @@ import { resume } from './resume.ts';
 import { RESUME_HREF } from './routes.ts';
 import ThemeToggle from './ThemeToggle.tsx';
 import TopBar from './TopBar.tsx';
-import { ACCENT, PANEL_BG, PANEL_LINE, topLinkSx } from './style.ts';
+import { ACCENT, PANEL_BG, PANEL_LINE, TOP_HEIGHT, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
 
 type RatesState =
@@ -69,9 +71,11 @@ export default function Forex() {
   const [focusStopLoss, setFocusStopLoss] = useState(remembered ? 1 : 0);
   const [saving, setSaving] = useState(false);
   const [templateName, setTemplateName] = useState('');
-  // Whether the dialog is closing after a save, rather than a cancel: then the
-  // focus goes to the stop loss instead of back to the "Save template" button.
-  const [saved, setSaved] = useState(false);
+  // Whether a dialog is closing after a save or a delete, rather than a
+  // cancel: then the focus goes to the stop loss instead of back to the button
+  // that opened it.
+  const [confirmed, setConfirmed] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!focusStopLoss) return;
@@ -140,15 +144,23 @@ export default function Forex() {
     saveTemplate(name, form);
     setTemplates(loadTemplates());
     selectTemplate(name);
-    setSaved(true);
+    setConfirmed(true);
     closeSaveDialog();
+  };
+
+  const confirmDelete = () => {
+    deleteTemplate(template);
+    setTemplates(loadTemplates());
+    selectTemplate('');
+    setConfirmed(true);
+    setDeleting(false);
   };
 
   // Once the dialog has finished closing, as the focus would otherwise be
   // given back to the button while it fades out.
-  const afterSaveDialog = () => {
-    if (!saved) return;
-    setSaved(false);
+  const afterDialog = () => {
+    if (!confirmed) return;
+    setConfirmed(false);
     setFocusStopLoss((n) => n + 1);
   };
 
@@ -201,14 +213,17 @@ export default function Forex() {
         <ThemeToggle label={ui.darkTheme} />
       </TopBar>
 
+      <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: ACCENT, mb: 3 }}>
+        {ui.forexHeading}
+      </Typography>
+
+      {/* Templates: choose one, save the fields as one, or delete the chosen one. */}
       <Stack
-        direction={{ xs: 'column', sm: 'row' }}
-        spacing={2}
-        sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mb: 3 }}
+        direction="row"
+        className="no-print"
+        useFlexGap
+        sx={{ alignItems: 'center', flexWrap: 'wrap', gap: 1.5, mb: 3 }}
       >
-        <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: ACCENT }}>
-          {ui.forexHeading}
-        </Typography>
         <TextField
           select
           size="small"
@@ -220,7 +235,11 @@ export default function Forex() {
           // animation in real browsers (jsdom passes either way).
           slotProps={{ select: { MenuProps: { disableRestoreFocus: true } } }}
           disabled={Object.keys(templates).length === 0}
-          sx={{ minWidth: 220 }}
+          sx={{
+            width: { xs: '100%', sm: 280 },
+            // The same height as the buttons beside it.
+            '& .MuiInputBase-root': { height: TOP_HEIGHT },
+          }}
         >
           {Object.keys(templates).map((name) => (
             <MenuItem key={name} value={name}>
@@ -228,6 +247,18 @@ export default function Forex() {
             </MenuItem>
           ))}
         </TextField>
+        <Button type="button" variant="outlined" onClick={() => setSaving(true)} sx={topLinkSx}>
+          {ui.saveTemplate}
+        </Button>
+        <Button
+          type="button"
+          variant="outlined"
+          onClick={() => setDeleting(true)}
+          disabled={!template}
+          sx={topLinkSx}
+        >
+          {ui.deleteTemplate}
+        </Button>
       </Stack>
 
       {/* A form so that Enter in any number field calculates. */}
@@ -289,35 +320,36 @@ export default function Forex() {
           </Grid>
         </Grid>
 
+        {/* Calculate and reset on the left, the keyboard tip on the right. */}
         <Stack
           direction="row"
           className="no-print"
           useFlexGap
           sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1, mt: 3 }}
         >
-          <Button type="button" variant="outlined" onClick={() => setSaving(true)} sx={topLinkSx}>
-            {ui.saveTemplate}
-          </Button>
-          <Box sx={{ flexGrow: 1 }} />
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ order: { xs: 1, sm: 0 }, width: { xs: '100%', sm: 'auto' }, textAlign: 'right' }}
-          >
-            {ui.keysHint}
-          </Typography>
-          <Button type="button" onClick={reset} sx={{ color: ACCENT, textDecoration: 'underline' }}>
-            {ui.reset}
-          </Button>
           <Button
             variant="contained"
             disableElevation
             type="submit"
             disabled={rates.status !== 'ready'}
-            sx={{ backgroundColor: ACCENT }}
+            sx={{ backgroundColor: ACCENT, height: TOP_HEIGHT }}
           >
             {ui.calculate}
           </Button>
+          <Button
+            type="button"
+            onClick={reset}
+            sx={{ color: ACCENT, textDecoration: 'underline', height: TOP_HEIGHT }}
+          >
+            {ui.reset}
+          </Button>
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ ml: { sm: 'auto' }, width: { xs: '100%', sm: 'auto' } }}
+          >
+            {ui.keysHint}
+          </Typography>
         </Stack>
       </Box>
 
@@ -426,8 +458,8 @@ export default function Forex() {
       <Dialog
         open={saving}
         onClose={closeSaveDialog}
-        disableRestoreFocus={saved}
-        slotProps={{ transition: { onExited: afterSaveDialog } }}
+        disableRestoreFocus={confirmed}
+        slotProps={{ transition: { onExited: afterDialog } }}
       >
         <DialogTitle>{ui.saveTemplate}</DialogTitle>
         <DialogContent>
@@ -453,6 +485,26 @@ export default function Forex() {
           </Button>
           <Button onClick={confirmSave} disabled={!templateName.trim()} sx={{ color: ACCENT }}>
             {ui.save}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Dialog
+        open={deleting}
+        onClose={() => setDeleting(false)}
+        disableRestoreFocus={confirmed}
+        slotProps={{ transition: { onExited: afterDialog } }}
+      >
+        <DialogTitle>{ui.deleteTemplate}</DialogTitle>
+        <DialogContent>
+          <DialogContentText>{ui.deleteTemplateConfirm.replace('{name}', template)}</DialogContentText>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setDeleting(false)} sx={{ color: ACCENT }}>
+            {ui.cancel}
+          </Button>
+          <Button onClick={confirmDelete} sx={{ color: ACCENT }}>
+            {ui.delete}
           </Button>
         </DialogActions>
       </Dialog>

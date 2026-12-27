@@ -174,6 +174,14 @@ export function saveTemplate(name: string, form: ForexForm | TemplateValues, sto
   storage.setItem(TEMPLATES_KEY, JSON.stringify({ ...loadTemplates(storage), [name]: templateValues(form) }));
 }
 
+/** Deletes a template, and forgets it if it was the remembered one. */
+export function deleteTemplate(name: string, storage: Storage = localStorage) {
+  const templates = loadTemplates(storage);
+  delete templates[name];
+  storage.setItem(TEMPLATES_KEY, JSON.stringify(templates));
+  if (storage.getItem(SELECTED_TEMPLATE_KEY) === name) rememberTemplate(null, storage);
+}
+
 /** Numbers compare by value ("1", "1.0" and "1,0" are equal); other text as is. */
 function sameNumber(a: string, b: string): boolean {
   const x = Number(a.trim().replace(',', '.'));

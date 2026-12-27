@@ -86,6 +86,10 @@ export interface Resume {
     templateName: string;
     save: string;
     cancel: string;
+    deleteTemplate: string;
+    // `{name}` is replaced by the template's name.
+    deleteTemplateConfirm: string;
+    delete: string;
     amountAtRisk: string;
     positionUnits: string;
     lots: string;
@@ -172,6 +176,9 @@ export const resume: Record<Lang, Resume> = {
       templateName: 'Nome do modelo',
       save: 'Salvar',
       cancel: 'Cancelar',
+      deleteTemplate: 'Remover modelo',
+      deleteTemplateConfirm: 'Remover o modelo “{name}”?',
+      delete: 'Remover',
       amountAtRisk: 'Valor em risco',
       positionUnits: 'Tamanho da posição (unidades)',
       lots: 'Lotes',
@@ -336,6 +343,9 @@ export const resume: Record<Lang, Resume> = {
       templateName: 'Template name',
       save: 'Save',
       cancel: 'Cancel',
+      deleteTemplate: 'Delete template',
+      deleteTemplateConfirm: 'Delete the “{name}” template?',
+      delete: 'Delete',
       amountAtRisk: 'Amount at risk',
       positionUnits: 'Position size (units)',
       lots: 'Lots',

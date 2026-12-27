@@ -265,6 +265,60 @@ describe('Forex page', () => {
     });
   });
 
+  describe('deleting a template', () => {
+    const deleteButton = () => screen.getByRole('button', { name: 'Remover modelo' });
+
+    async function askToDelete() {
+      saveTemplate('Euro', { ...DEFAULT_FORM, accountSize: '2000', riskPercent: '1' });
+      saveTemplate('Iene', IENE);
+      rememberTemplate('Iene');
+      const view = await renderReady();
+      await userEvent.click(deleteButton());
+      return { view, dialog: screen.getByRole('dialog') };
+    }
+
+    it('is disabled while no template is selected', async () => {
+      saveTemplate('Iene', IENE);
+      await renderReady();
+      expect(deleteButton()).toBeDisabled();
+    });
+
+    it('deletes the selected template after confirming, keeping the fields, and focuses the stop loss', async () => {
+      const { view, dialog } = await askToDelete();
+      expect(dialog).toHaveTextContent('Remover o modelo “Iene”?');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Remover' }));
+      await waitForElementToBeRemoved(dialog);
+      await waitFor(() => expect(field('Stop loss (pips)')).toHaveFocus());
+      expect(field('Tamanho da conta')).toHaveValue(10000);
+      expect(deleteButton()).toBeDisabled();
+      await userEvent.click(screen.getByRole('combobox', { name: 'Selecionar modelo' }));
+      expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Euro']);
+      view.unmount();
+
+      await renderReady();
+      expect(field('Tamanho da conta')).toHaveValue(null);
+    });
+
+    it('keeps the template on cancel, giving the focus back to the button', async () => {
+      const { dialog } = await askToDelete();
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+      await waitForElementToBeRemoved(dialog);
+      await waitFor(() => expect(deleteButton()).toHaveFocus());
+      expect(screen.getByRole('combobox', { name: 'Selecionar modelo' })).toHaveTextContent('Iene');
+    });
+
+    it('disables the template list once the last one is deleted', async () => {
+      saveTemplate('Iene', IENE);
+      rememberTemplate('Iene');
+      await renderReady();
+      await userEvent.click(deleteButton());
+      const dialog = screen.getByRole('dialog');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Remover' }));
+      await waitForElementToBeRemoved(dialog);
+      expect(screen.getByRole('combobox', { name: 'Selecionar modelo' })).toHaveAttribute('aria-disabled', 'true');
+    });
+  });
+
   it('focuses nothing without a remembered template', async () => {
     await renderReady();
     expect(document.body).toHaveFocus();

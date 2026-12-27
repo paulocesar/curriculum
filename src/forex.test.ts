@@ -5,6 +5,7 @@ import {
   calculatePosition,
   convert,
   DEFAULT_FORM,
+  deleteTemplate,
   type ForexForm,
   FOREX_RATES_KEY,
   loadRates,
@@ -149,6 +150,25 @@ describe('templates', () => {
   it('ignores a corrupted saved value', () => {
     localStorage.setItem('forex-templates', '{oops');
     expect(loadTemplates(localStorage)).toEqual({});
+  });
+
+  it('deletes a template by name, keeping the others', () => {
+    saveTemplate('Swing', form({ accountSize: '5000' }), localStorage);
+    saveTemplate('Scalp', form({}), localStorage);
+    deleteTemplate('Swing', localStorage);
+    expect(Object.keys(loadTemplates(localStorage))).toEqual(['Scalp']);
+    deleteTemplate('Gone', localStorage);
+    expect(Object.keys(loadTemplates(localStorage))).toEqual(['Scalp']);
+  });
+
+  it('forgets a deleted template that was remembered, but not another one', () => {
+    saveTemplate('Swing', form({}), localStorage);
+    saveTemplate('Scalp', form({}), localStorage);
+    rememberTemplate('Scalp', localStorage);
+    deleteTemplate('Swing', localStorage);
+    expect(loadSelectedTemplate(localStorage)?.name).toBe('Scalp');
+    deleteTemplate('Scalp', localStorage);
+    expect(localStorage.getItem('forex-selected-template')).toBeNull();
   });
 
   it('applies a template and keeps the stop loss already typed', () => {
