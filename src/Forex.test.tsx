@@ -1,0 +1,164 @@
+import { render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import Forex from './Forex.tsx';
+import { FOREX_RATES_KEY } from './forex.ts';
+
+// 1 EUR = 1.1 USD = 165 JPY, so USDJPY = 150.
+const ecb = () =>
+  new Response(
+    JSON.stringify([
+      { date: '2026-12-24', base: 'EUR', quote: 'USD', rate: 1.1 },
+      { date: '2026-12-24', base: 'EUR', quote: 'JPY', rate: 165 },
+    ]),
+  );
+
+let fetchMock: ReturnType<typeof vi.fn>;
+
+beforeEach(() => {
+  localStorage.setItem('lang', 'pt');
+  fetchMock = vi.fn(async () => ecb());
+  vi.stubGlobal('fetch', fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+});
+
+const field = (name: string) => screen.getByRole('spinbutton', { name });
+
+async function fill(values: Record<string, string>) {
+  for (const [name, value] of Object.entries(values)) {
+    await userEvent.clear(field(name));
+    await userEvent.type(field(name), value);
+  }
+}
+
+async function choose(select: string, option: string) {
+  await userEvent.click(screen.getByRole('combobox', { name: select }));
+  await userEvent.click(screen.getByRole('option', { name: option }));
+}
+
+/** Value shown next to a result label. */
+const result = (label: string) => screen.getByText(label, { selector: 'dt' }).nextElementSibling!.textContent;
+
+const calculate = () => userEvent.click(screen.getByRole('button', { name: 'Calcular' }));
+
+async function renderReady() {
+  render(<Forex />);
+  await screen.findByText(/Cotações de referência do Banco Central Europeu de 24\/12\/2026/);
+}
+
+describe('Forex page', () => {
+  it('shows the calculator with EURUSD and a USD account by default', async () => {
+    await renderReady();
+    expect(screen.getByRole('heading', { name: 'Calculadora de Tamanho da Posição' })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('EURUSD');
+    expect(screen.getByRole('combobox', { name: 'Moeda da conta' })).toHaveTextContent('USD');
+    expect(field('Tamanho do lote')).toHaveValue(1);
+    expect(document.title).toBe('Calculadora Forex — Paulo César Gonçalves');
+    expect(screen.getByRole('link', { name: 'Currículo' })).toHaveAttribute('href', '#/');
+  });
+
+  it('calculates the position size', async () => {
+    await renderReady();
+    await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1', 'Stop loss (pips)': '20' });
+    await calculate();
+    expect(result('Valor em risco')).toMatch(/US\$\s100,00/);
+    expect(result('Tamanho da posição (unidades)')).toBe('50.000');
+    expect(result('Lotes')).toBe('0,50');
+    expect(result('Minilotes')).toBe('5,00');
+    expect(result('Microlotes')).toBe('50,00');
+  });
+
+  it('converts the pip value with the exchange rates', async () => {
+    await renderReady();
+    await choose('Par de moedas', 'USDJPY');
+    await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1', 'Stop loss (pips)': '20' });
+    await calculate();
+    expect(result('Tamanho da posição (unidades)')).toBe('75.000');
+    expect(result('Lotes')).toBe('0,75');
+  });
+
+  it('copies each size with a decimal point and no thousands separator', async () => {
+    const writeText = vi.fn(async () => {});
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+    await renderReady();
+    await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1', 'Stop loss (pips)': '20' });
+    await calculate();
+
+    const expected: Record<string, string> = {
+      'Tamanho da posição (unidades)': '50000',
+      Lotes: '0.50',
+      Minilotes: '5.00',
+      Microlotes: '50.00',
+    };
+    for (const [label, text] of Object.entries(expected)) {
+      await userEvent.click(screen.getByRole('button', { name: `Copiar: ${label}` }));
+      expect(writeText).toHaveBeenLastCalledWith(text);
+    }
+    expect(await screen.findByRole('tooltip')).toHaveTextContent('Copiado!');
+    expect(screen.queryByRole('button', { name: /Copiar: Valor em risco/ })).not.toBeInTheDocument();
+  });
+
+  it('asks for valid values instead of calculating', async () => {
+    await renderReady();
+    await calculate();
+    expect(screen.getByText('Preencha todos os campos com valores maiores que zero.')).toBeInTheDocument();
+    expect(screen.queryByText('Valor em risco')).not.toBeInTheDocument();
+  });
+
+  it('resets the form and the result', async () => {
+    await renderReady();
+    await choose('Par de moedas', 'USDJPY');
+    await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1', 'Stop loss (pips)': '20' });
+    await calculate();
+    await userEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('EURUSD');
+    expect(field('Tamanho da conta')).toHaveValue(null);
+    expect(screen.queryByText('Valor em risco')).not.toBeInTheDocument();
+  });
+
+  it('saves a template and loads it back', async () => {
+    await renderReady();
+    await choose('Par de moedas', 'USDJPY');
+    await fill({ 'Tamanho da conta': '5000', 'Stop loss (pips)': '30' });
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar modelo' }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nome do modelo' }), 'Iene');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+    await waitForElementToBeRemoved(dialog);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    await choose('Selecionar modelo', 'Iene');
+    expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('USDJPY');
+    expect(field('Tamanho da conta')).toHaveValue(5000);
+    expect(field('Stop loss (pips)')).toHaveValue(30);
+  });
+
+  it('shows an error with a retry button when the rates cannot be loaded', async () => {
+    fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+    render(<Forex />);
+    expect(await screen.findByText('Não foi possível carregar as cotações.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Calcular' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(await screen.findByText(/Cotações de referência/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Calcular' })).toBeEnabled();
+  });
+
+  it('uses the last saved rates when they cannot be updated', async () => {
+    localStorage.setItem(FOREX_RATES_KEY, JSON.stringify({ date: '2026-12-20', rates: { EUR: 1, USD: 1.1 } }));
+    fetchMock.mockRejectedValueOnce(new TypeError('offline'));
+    render(<Forex />);
+    expect(await screen.findByText(/de 20\/12\/2026/)).toBeInTheDocument();
+    expect(screen.getByText('Não foi possível atualizar as cotações; usando as últimas salvas.')).toBeInTheDocument();
+  });
+
+  it('switches to English', async () => {
+    await renderReady();
+    await userEvent.click(screen.getByRole('button', { name: 'English' }));
+    expect(screen.getByRole('heading', { name: 'Position Size Calculator' })).toBeInTheDocument();
+    expect(screen.getByText(/reference rates of 12\/24\/2026/)).toBeInTheDocument();
+  });
+});

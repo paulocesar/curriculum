@@ -9,6 +9,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import LangToggle from './LangToggle.tsx';
+import ProjectsMenu from './ProjectsMenu.tsx';
 import { contact, resume } from './resume.ts';
 import { STUDIES_HREF } from './routes.ts';
 import { ACCENT, topLinkSx } from './style.ts';
@@ -60,6 +61,7 @@ function App() {
         <Button size="small" variant="outlined" href={STUDIES_HREF} sx={topLinkSx}>
           {r.ui.studies}
         </Button>
+        <ProjectsMenu label={r.ui.projectsMenu} names={r.ui.projectNames} />
         <Button size="small" variant="outlined" onClick={() => window.print()} sx={topLinkSx}>
           {r.ui.print}
         </Button>

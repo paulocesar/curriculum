@@ -1,23 +1,29 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type LazyExoticComponent, type ReactElement } from 'react';
 import Container from '@mui/material/Container';
 import App from './App.tsx';
-import { useHashRoute } from './routes.ts';
+import type { ProjectId } from './projects.ts';
+import { projectFromRoute, useHashRoute } from './routes.ts';
 
-// Loaded on demand: the markdown renderer would otherwise make the résumé
-// bundle much larger.
+// Loaded on demand: the markdown renderer and the projects would otherwise
+// make the résumé bundle much larger.
 const Studies = lazy(() => import('./Studies.tsx'));
+const projectPages: Record<ProjectId, LazyExoticComponent<() => ReactElement>> = {
+  forex: lazy(() => import('./Forex.tsx')),
+};
 
 /** White page card; picks the page from the URL hash. */
 export default function Root() {
   const route = useHashRoute();
+  const project = projectFromRoute(route);
+  const Page = route === 'studies' ? Studies : project ? projectPages[project] : null;
   return (
     <Container
       maxWidth={route === 'studies' ? 'lg' : 'md'}
       sx={{ backgroundColor: 'white', mt: 4, mb: 4, p: 3, borderRadius: 3 }}
     >
-      {route === 'studies' ? (
+      {Page ? (
         <Suspense fallback={null}>
-          <Studies />
+          <Page />
         </Suspense>
       ) : (
         <App />

@@ -1,4 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Root from './Root.tsx';
 
@@ -18,14 +19,31 @@ describe('Root', () => {
     expect(screen.getByRole('link', { name: 'Estudos' })).toHaveAttribute('href', '#/studies');
   });
 
-  it('puts the studies link, then print, then the language toggle in the top bar', () => {
+  it('puts the studies link, then projects, then print, then the language toggle in the top bar', () => {
     render(<Root />);
     const items = [
       screen.getByRole('link', { name: 'Estudos' }),
+      screen.getByRole('button', { name: 'Projetos' }),
       screen.getByRole('button', { name: 'Imprimir / PDF' }),
       screen.getByRole('group', { name: 'Idioma' }),
     ];
     expect([...items[0].parentElement!.children]).toEqual(items);
+  });
+
+  it('lists the projects in the projects menu', async () => {
+    render(<Root />);
+    await userEvent.click(screen.getByRole('button', { name: 'Projetos' }));
+    expect(screen.getByRole('menuitem', { name: 'Calculadora Forex' })).toHaveAttribute('href', '#/projects/forex');
+  });
+
+  it('shows the forex calculator when the hash points to it', async () => {
+    render(<Root />);
+    act(() => {
+      window.location.hash = '#/projects/forex';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+    });
+    expect(await screen.findByRole('heading', { name: 'Calculadora de Tamanho da Posição' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Sobre mim' })).not.toBeInTheDocument();
   });
 
   it('shows the studies page when the hash points to it', async () => {

@@ -2,6 +2,8 @@
 // Entries marked with `placeholder: true` still need the real details from
 // LinkedIn (https://www.linkedin.com/in/paulo-césar-gonçalves-20880478);
 // they render with a dashed outline until the flag is removed.
+import type { LotUnit } from './forex.ts';
+import type { ProjectId } from './projects.ts';
 
 export type Lang = 'pt' | 'en';
 
@@ -64,6 +66,39 @@ export interface Resume {
     staleNote: string;
     noStudies: string;
     viewSource: string;
+    projectsMenu: string;
+    projectNames: Record<ProjectId, string>;
+    forexTitle: string;
+    forexHeading: string;
+    pair: string;
+    accountCurrency: string;
+    accountSize: string;
+    riskRatio: string;
+    stopLoss: string;
+    lotSize: string;
+    lotUnits: Record<LotUnit, string>;
+    calculate: string;
+    reset: string;
+    saveTemplate: string;
+    selectTemplate: string;
+    templateName: string;
+    save: string;
+    cancel: string;
+    amountAtRisk: string;
+    positionUnits: string;
+    lots: string;
+    miniLots: string;
+    microLots: string;
+    copy: string;
+    copied: string;
+    copyFailed: string;
+    invalidInput: string;
+    ratesLoading: string;
+    ratesError: string;
+    ratesStale: string;
+    // `{date}` is replaced by the date of the rates.
+    ratesSource: string;
+    disclaimer: string;
   };
   headline: string;
   location: string;
@@ -115,6 +150,38 @@ export const resume: Record<Lang, Resume> = {
       staleNote: 'Não foi possível atualizar; mostrando a última versão salva.',
       noStudies: 'Nenhum estudo encontrado.',
       viewSource: 'Gist',
+      projectsMenu: 'Projetos',
+      projectNames: { forex: 'Calculadora Forex' },
+      forexTitle: 'Calculadora Forex — Paulo César Gonçalves',
+      forexHeading: 'Calculadora de Tamanho da Posição',
+      pair: 'Par de moedas',
+      accountCurrency: 'Moeda da conta',
+      accountSize: 'Tamanho da conta',
+      riskRatio: 'Risco (%)',
+      stopLoss: 'Stop loss (pips)',
+      lotSize: 'Tamanho do lote',
+      lotUnits: { lots: 'Lotes', units: 'Unidades' },
+      calculate: 'Calcular',
+      reset: 'Reiniciar',
+      saveTemplate: 'Salvar modelo',
+      selectTemplate: 'Selecionar modelo',
+      templateName: 'Nome do modelo',
+      save: 'Salvar',
+      cancel: 'Cancelar',
+      amountAtRisk: 'Valor em risco',
+      positionUnits: 'Tamanho da posição (unidades)',
+      lots: 'Lotes',
+      miniLots: 'Minilotes',
+      microLots: 'Microlotes',
+      copy: 'Copiar',
+      copied: 'Copiado!',
+      copyFailed: 'Não foi possível copiar',
+      invalidInput: 'Preencha todos os campos com valores maiores que zero.',
+      ratesLoading: 'Carregando cotações…',
+      ratesError: 'Não foi possível carregar as cotações.',
+      ratesStale: 'Não foi possível atualizar as cotações; usando as últimas salvas.',
+      ratesSource: 'Cotações de referência do Banco Central Europeu de {date}, via Frankfurter.',
+      disclaimer: 'Ferramenta apenas para cálculo; não é recomendação de investimento.',
     },
     headline: 'Engenheiro de Software Senior',
     location: 'São Paulo, Brasil',
@@ -245,6 +312,38 @@ export const resume: Record<Lang, Resume> = {
       staleNote: 'Could not update; showing the last saved version.',
       noStudies: 'No studies found.',
       viewSource: 'Gist',
+      projectsMenu: 'Projects',
+      projectNames: { forex: 'Forex calculator' },
+      forexTitle: 'Forex calculator — Paulo César Gonçalves',
+      forexHeading: 'Position Size Calculator',
+      pair: 'Currency pair',
+      accountCurrency: 'Account currency',
+      accountSize: 'Account size',
+      riskRatio: 'Risk ratio (%)',
+      stopLoss: 'Stop loss (pips)',
+      lotSize: 'Lot size',
+      lotUnits: { lots: 'Lots', units: 'Units' },
+      calculate: 'Calculate',
+      reset: 'Reset',
+      saveTemplate: 'Save template',
+      selectTemplate: 'Select template',
+      templateName: 'Template name',
+      save: 'Save',
+      cancel: 'Cancel',
+      amountAtRisk: 'Amount at risk',
+      positionUnits: 'Position size (units)',
+      lots: 'Lots',
+      miniLots: 'Mini lots',
+      microLots: 'Micro lots',
+      copy: 'Copy',
+      copied: 'Copied!',
+      copyFailed: 'Could not copy',
+      invalidInput: 'Fill in every field with a value greater than zero.',
+      ratesLoading: 'Loading exchange rates…',
+      ratesError: 'Could not load the exchange rates.',
+      ratesStale: 'Could not update the exchange rates; using the last saved ones.',
+      ratesSource: 'European Central Bank reference rates of {date}, via Frankfurter.',
+      disclaimer: 'For calculation only; not investment advice.',
     },
     headline: 'Senior Software Engineer',
     location: 'São Paulo, Brazil',

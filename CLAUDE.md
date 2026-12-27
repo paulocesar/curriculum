@@ -3,7 +3,9 @@
 Personal résumé (curriculum) as a single-page React app, bilingual in Brazilian
 Portuguese (`pt`) and English (`en`), designed to be printed / saved as PDF from
 the browser. A second page (`#/studies`) shows study notes read live from a
-GitHub gist.
+GitHub gist. It is also the home of small side projects, listed in a "Projects"
+menu and served at `#/projects/<id>` (first one: a forex position size
+calculator at `#/projects/forex`).
 
 ## Stack
 
@@ -43,10 +45,11 @@ cannot fix.
   skill-level glossary, projects, education, languages, and `ui` strings), and
   `detectLang()` (localStorage `lang`, else browser language).
 - `src/Root.tsx` — white page card; picks the page from the URL hash
-  (`useHashRoute` in `src/routes.ts`). The studies page is lazy-loaded so the
-  markdown renderer stays out of the résumé bundle.
+  (`useHashRoute` in `src/routes.ts`). The studies page and the project pages
+  are lazy-loaded so they stay out of the résumé bundle.
 - `src/App.tsx` — résumé page, rendering only: header, sections, link to the
-  studies page, language toggle and print button. Small local components
+  studies page, projects menu (`src/ProjectsMenu.tsx`), language toggle and
+  print button. Small local components
   `Section` and `Placeholder`; the shared `sideBar` style lives here.
 - `src/Studies.tsx` — studies page: sticky side index (md+) or sticky
   subject/topic selects (small screens), sections rendered as markdown.
@@ -56,8 +59,21 @@ cannot fix.
   (`001-System-Design.md` → "System Design", numbered files first by number,
   only `.md`/`.markdown`), and `parseSections()` (splits at top-level `#`
   headings, ignoring fenced code).
+- `src/projects.ts` — the list of project ids. Adding a project: add its id
+  there, its name to `ui.projectNames` in both languages, its page component and
+  a `lazy()` entry in `projectPages` in `Root.tsx`.
+- `src/forex.ts` / `src/Forex.tsx` — forex position size calculator (logic /
+  page). Risk is a percentage of the account; 1 lot = 100,000 units, with the
+  lot size adjustable in lots or units. Exchange rates are the ECB reference
+  rates from Frankfurter (`/v2/rates?providers=ECB`, daily, not live), last good
+  copy kept in localStorage; templates are saved in localStorage too.
+  Each size in the result has a copy button that copies it with a decimal
+  point and no thousands separator (`numberForCopy()`).
+- `src/clipboard.ts` / `src/CopyButton.tsx` — `copyText()` (Clipboard API, with
+  a hidden-textarea + `execCommand` fallback for plain HTTP such as the dev
+  server) and an icon button with "copied" feedback, reusable by any page.
 - `src/useLang.ts`, `src/LangToggle.tsx`, `src/style.ts` — language state,
-  toggle and colors shared by both pages.
+  toggle and colors shared by all pages.
 - `src/main.tsx` — theme (light, gray page background).
 - `src/**/*.test.ts(x)` — tests next to the code; `src/test/setup.ts` adds
   jest-dom matchers and clears DOM, localStorage and the hash after each test.

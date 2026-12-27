@@ -18,6 +18,13 @@ Live at **https://paulocesar.github.io**.
   They are fetched on every visit, so editing the gist updates the page without
   a rebuild; the last copy loaded is kept as a fallback for when the fetch
   fails.
+- **Projects** — small side projects, listed in the "Projects" menu at the top
+  of the résumé:
+  - **Forex position size calculator** (`#/projects/forex`) — how many units
+    and lots to trade so that hitting the stop loss loses a chosen percentage
+    of the account. Exchange rates are the European Central Bank reference
+    rates, fetched from [Frankfurter](https://frankfurter.dev) (updated once
+    per business day). Templates are saved in the browser.
 
 ## Tech stack
 
@@ -55,7 +62,11 @@ src/
   App.tsx        résumé page
   Studies.tsx    study notes page
   studies.ts     gist loading and markdown parsing for the study notes
-  Root.tsx       page card and hash routing between the two pages
+  projects.ts    list of side projects
+  ProjectsMenu.tsx  "Projects" menu
+  Forex.tsx      forex position size calculator page
+  forex.ts       position size math, exchange rates and templates
+  Root.tsx       page card and hash routing between the pages
   routes.ts      hash routing
   useLang.ts     language state
   LangToggle.tsx language toggle
