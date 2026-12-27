@@ -229,6 +229,42 @@ describe('Forex page', () => {
     expect(result('Tamanho da posição (unidades)')).toBe('100.000');
   });
 
+  describe('saving a template', () => {
+    async function openSaveDialog() {
+      await renderReady();
+      await choose('Par de moedas', 'USDJPY');
+      await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1', 'Stop loss (pips)': '30' });
+      await userEvent.click(screen.getByRole('button', { name: 'Salvar modelo' }));
+      const dialog = screen.getByRole('dialog');
+      await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nome do modelo' }), 'Iene');
+      return dialog;
+    }
+
+    it('focuses the stop loss after saving with Enter, so typing the pips and Enter calculates', async () => {
+      const dialog = await openSaveDialog();
+      await userEvent.keyboard('{Enter}');
+      await waitForElementToBeRemoved(dialog);
+      await waitFor(() => expect(field('Stop loss (pips)')).toHaveFocus());
+      await userEvent.keyboard('15{Enter}');
+      expect(field('Stop loss (pips)')).toHaveValue(15);
+      expect(result('Tamanho da posição (unidades)')).toBe('100.000');
+    });
+
+    it('focuses the stop loss after saving with the button', async () => {
+      const dialog = await openSaveDialog();
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Salvar' }));
+      await waitForElementToBeRemoved(dialog);
+      await waitFor(() => expect(field('Stop loss (pips)')).toHaveFocus());
+    });
+
+    it('gives the focus back to the save button on cancel', async () => {
+      const dialog = await openSaveDialog();
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Cancelar' }));
+      await waitForElementToBeRemoved(dialog);
+      await waitFor(() => expect(screen.getByRole('button', { name: 'Salvar modelo' })).toHaveFocus());
+    });
+  });
+
   it('focuses nothing without a remembered template', async () => {
     await renderReady();
     expect(document.body).toHaveFocus();

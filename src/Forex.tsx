@@ -69,6 +69,9 @@ export default function Forex() {
   const [focusStopLoss, setFocusStopLoss] = useState(remembered ? 1 : 0);
   const [saving, setSaving] = useState(false);
   const [templateName, setTemplateName] = useState('');
+  // Whether the dialog is closing after a save, rather than a cancel: then the
+  // focus goes to the stop loss instead of back to the "Save template" button.
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (!focusStopLoss) return;
@@ -137,7 +140,16 @@ export default function Forex() {
     saveTemplate(name, form);
     setTemplates(loadTemplates());
     selectTemplate(name);
+    setSaved(true);
     closeSaveDialog();
+  };
+
+  // Once the dialog has finished closing, as the focus would otherwise be
+  // given back to the button while it fades out.
+  const afterSaveDialog = () => {
+    if (!saved) return;
+    setSaved(false);
+    setFocusStopLoss((n) => n + 1);
   };
 
   const retry = () => {
@@ -411,7 +423,12 @@ export default function Forex() {
         </Typography>
       </Box>
 
-      <Dialog open={saving} onClose={closeSaveDialog}>
+      <Dialog
+        open={saving}
+        onClose={closeSaveDialog}
+        disableRestoreFocus={saved}
+        slotProps={{ transition: { onExited: afterSaveDialog } }}
+      >
         <DialogTitle>{ui.saveTemplate}</DialogTitle>
         <DialogContent>
           <TextField

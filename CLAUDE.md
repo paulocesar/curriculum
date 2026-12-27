@@ -71,8 +71,9 @@ cannot fix.
   per trade and kept when a template is applied. The template shown is the
   one matching the fields (`matchTemplate()`), or none; it is remembered
   (`forex-selected-template`) and reloaded with the focus on the stop loss.
-  Choosing a template, or ↑ / ↓ in a number field (`stepTemplate()`, wrapping
-  at the ends), also focuses the stop loss, so only the pips are left to type;
+  Choosing a template, saving one (once the dialog has closed; cancel gives
+  the focus back to the button), or ↑ / ↓ in a number field (`stepTemplate()`,
+  wrapping at the ends), also focuses the stop loss, so only the pips are left to type;
   fields with a list keep their own arrow keys. The fields are a `<form>`:
   Enter in a number field calculates.
   Each size in the result has a copy button that copies it with a decimal
