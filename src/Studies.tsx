@@ -18,6 +18,7 @@ import Typography from '@mui/material/Typography';
 import LangToggle from './LangToggle.tsx';
 import { resume } from './resume.ts';
 import { RESUME_HREF } from './routes.ts';
+import TopBar from './TopBar.tsx';
 import { activeSectionIndex, GIST_URL, loadStudies, parseSections, type StudyFile } from './studies.ts';
 import { ACCENT, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
@@ -103,13 +104,7 @@ export default function Studies() {
 
   return (
     <>
-      <Stack
-        id={TOP_ID}
-        direction="row"
-        spacing={1}
-        className="no-print"
-        sx={{ justifyContent: 'flex-end', alignItems: 'center', mb: 2 }}
-      >
+      <TopBar id={TOP_ID}>
         <Button size="small" variant="outlined" href={RESUME_HREF} sx={topLinkSx}>
           {ui.resume}
         </Button>
@@ -125,7 +120,7 @@ export default function Studies() {
           {ui.viewSource}
         </Button>
         <LangToggle lang={lang} onChange={setLang} label={ui.switchTo} />
-      </Stack>
+      </TopBar>
 
       <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: ACCENT, mb: 1 }}>
         {ui.studies}

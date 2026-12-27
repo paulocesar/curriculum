@@ -1,7 +1,7 @@
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import type { Lang } from './resume.ts';
-import { TOP_BORDER, TOP_HOVER } from './style.ts';
+import { TOP_BORDER, TOP_HEIGHT, TOP_HOVER } from './style.ts';
 
 export default function LangToggle({
   lang,
@@ -20,7 +20,7 @@ export default function LangToggle({
       onChange={(_, v: Lang | null) => v && onChange(v)}
       aria-label={label}
       sx={{
-        '& .MuiToggleButton-root': { borderColor: TOP_BORDER },
+        '& .MuiToggleButton-root': { borderColor: TOP_BORDER, height: TOP_HEIGHT },
         // MUI makes the second button's left border transparent, so the
         // selected button's background tints the divider.
         '& .MuiToggleButtonGroup-middleButton, & .MuiToggleButtonGroup-lastButton': {

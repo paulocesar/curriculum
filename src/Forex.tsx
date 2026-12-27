@@ -34,6 +34,7 @@ import CopyButton from './CopyButton.tsx';
 import LangToggle from './LangToggle.tsx';
 import { resume } from './resume.ts';
 import { RESUME_HREF } from './routes.ts';
+import TopBar from './TopBar.tsx';
 import { ACCENT, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
 
@@ -179,12 +180,12 @@ export default function Forex() {
 
   return (
     <>
-      <Stack direction="row" spacing={1} className="no-print" sx={{ justifyContent: 'flex-end', mb: 2 }}>
+      <TopBar>
         <Button size="small" variant="outlined" href={RESUME_HREF} sx={topLinkSx}>
           {ui.resume}
         </Button>
         <LangToggle lang={lang} onChange={setLang} label={ui.switchTo} />
-      </Stack>
+      </TopBar>
 
       <Stack
         direction={{ xs: 'column', sm: 'row' }}

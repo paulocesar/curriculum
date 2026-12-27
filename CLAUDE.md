@@ -82,6 +82,9 @@ cannot fix.
   server) and an icon button with "copied" feedback, reusable by any page.
 - `src/useLang.ts`, `src/LangToggle.tsx`, `src/style.ts` — language state,
   toggle and colors shared by all pages.
+- `src/TopBar.tsx` — the top bar of every page (right-aligned, `no-print`).
+  Its controls share one height, `TOP_HEIGHT` in `style.ts` (set in `topLinkSx`
+  and in `LangToggle`); a new page should use it rather than its own `Stack`.
 - `src/main.tsx` — theme (light, gray page background).
 - `src/**/*.test.ts(x)` — tests next to the code; `src/test/setup.ts` adds
   jest-dom matchers and clears DOM, localStorage and the hash after each test.

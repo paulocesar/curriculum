@@ -10,6 +10,7 @@ import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import LangToggle from './LangToggle.tsx';
 import ProjectsMenu from './ProjectsMenu.tsx';
+import TopBar from './TopBar.tsx';
 import { contact, resume } from './resume.ts';
 import { STUDIES_HREF } from './routes.ts';
 import { ACCENT, topLinkSx } from './style.ts';
@@ -57,7 +58,7 @@ function App() {
 
   return (
     <>
-      <Stack direction="row" spacing={1} className="no-print" sx={{ justifyContent: 'flex-end', mb: 2 }}>
+      <TopBar>
         <Button size="small" variant="outlined" href={STUDIES_HREF} sx={topLinkSx}>
           {r.ui.studies}
         </Button>
@@ -66,7 +67,7 @@ function App() {
           {r.ui.print}
         </Button>
         <LangToggle lang={lang} onChange={setLang} label={r.ui.switchTo} />
-      </Stack>
+      </TopBar>
 
       <Grid
         container
