@@ -1,5 +1,5 @@
 // Economic calendar shown under the forex calculator. The data is the Forex
-// Factory weekly calendar, copied every hour by a GitHub Action
+// Factory weekly calendar, copied every two hours by a GitHub Action
 // (.github/workflows/forex-calendar.yml) to the `data` branch of this repo,
 // as the feed itself cannot be read from a browser (no CORS) and is rate
 // limited. raw.githubusercontent.com allows cross-origin reads. In
@@ -62,7 +62,7 @@ export function parseEvents(json: unknown): NewsEvent[] {
 
 /**
  * The calendar is not on the data branch yet (HTTP 404): the GitHub Action has
- * not run since the branch was created. Not an outage: it comes within the hour.
+ * not run since the branch was created. Not an outage: it comes within two hours.
  */
 export class NewsNotPublishedError extends Error {
   constructor() {

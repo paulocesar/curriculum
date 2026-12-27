@@ -83,7 +83,7 @@ cannot fix.
 - `src/forexNews.ts` / `src/ForexNews.tsx` — economic calendar under the
   calculator (logic / section). The Forex Factory weekly feed has no CORS and
   is rate limited, so `.github/workflows/forex-calendar.yml` copies it every
-  hour (and when the workflow file is pushed to `main`, so it need not wait
+  two hours (and when the workflow file is pushed to `main`, so it need not wait
   for the first scheduled run) to `forex-calendar.json` on the `data` branch
   (one commit, force-pushed when it changes) and the page reads it from
   raw.githubusercontent.com on every visit, last good copy in localStorage.

@@ -1,4 +1,4 @@
-# Copies the Forex Factory weekly calendar to the `data` branch every hour, as
+# Copies the Forex Factory weekly calendar to the `data` branch every two hours, as
 # forex-calendar.json, for the economic calendar of the forex page
 # (src/forexNews.ts). The feed cannot be read from a browser (no CORS) and is
 # rate limited; raw.githubusercontent.com can be. The branch keeps a single
@@ -9,7 +9,7 @@ name: Forex calendar
 
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 */2 * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/forex-calendar.yml']
