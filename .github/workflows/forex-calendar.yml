@@ -1,0 +1,48 @@
+# Copies the Forex Factory weekly calendar to the `data` branch every hour, as
+# forex-calendar.json, for the economic calendar of the forex page
+# (src/forexNews.ts). The feed cannot be read from a browser (no CORS) and is
+# rate limited; raw.githubusercontent.com can be. The branch keeps a single
+# commit, replaced only when the calendar changes.
+name: Forex calendar
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forex-calendar
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download the calendar
+        run: |
+          curl -fsS --retry 3 --retry-delay 30 -A 'curriculum-calendar' \
+            -o feed.json https://nfs.faireconomy.media/ff_calendar_thisweek.json
+          # A list of events, or nothing is published.
+          jq -e 'type == "array" and length > 0 and all(.[]; has("title") and has("date") and has("impact"))' feed.json > /dev/null
+
+      - name: Publish it to the data branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git init -q data && cd data
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git remote add origin "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin data && git show FETCH_HEAD:forex-calendar.json > current.json 2>/dev/null \
+            && cmp -s current.json ../feed.json; then
+            echo 'The calendar has not changed.'
+            exit 0
+          fi
+          git checkout -q --orphan data
+          cp ../feed.json forex-calendar.json
+          git add forex-calendar.json
+          git commit -qm 'Update the forex calendar'
+          git push -q -f origin HEAD:data

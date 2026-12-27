@@ -35,6 +35,10 @@ const COLORS: Record<ThemeMode, Record<string, string>> = {
     '--panel': '#f5f5f6',
     '--panel-line': '#e4e4e7',
     '--card': CARD_BACKGROUND.light,
+    '--impact-high': '#d32f2f',
+    '--impact-medium': '#ef6c00',
+    '--impact-low': '#f9c80e',
+    '--impact-holiday': '#9e9e9e',
   },
   dark: {
     '--accent': '#c5c8d0',
@@ -48,6 +52,10 @@ const COLORS: Record<ThemeMode, Record<string, string>> = {
     '--panel': '#26282d',
     '--panel-line': '#3a3c42',
     '--card': CARD_BACKGROUND.dark,
+    '--impact-high': '#ef5350',
+    '--impact-medium': '#ffa726',
+    '--impact-low': '#ffd54f',
+    '--impact-holiday': '#8a8c92',
   },
 };
 

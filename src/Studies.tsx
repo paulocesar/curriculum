@@ -19,6 +19,7 @@ import LangToggle from './LangToggle.tsx';
 import { resume } from './resume.ts';
 import { RESUME_HREF } from './routes.ts';
 import ThemeToggle from './ThemeToggle.tsx';
+import { PageTitle } from './PageSection.tsx';
 import TopBar from './TopBar.tsx';
 import { activeSectionIndex, GIST_URL, loadStudies, parseSections, type StudyFile } from './studies.ts';
 import { ACCENT, CARD_BG, CODE_BG, LINE, PRE_BG, SIDE_BAR, topLinkSx } from './style.ts';
@@ -105,7 +106,7 @@ export default function Studies() {
 
   return (
     <>
-      <TopBar id={TOP_ID}>
+      <TopBar id={TOP_ID} start={<PageTitle>{ui.studies}</PageTitle>}>
         <Button size="small" variant="outlined" href={RESUME_HREF} sx={topLinkSx}>
           {ui.resume}
         </Button>
@@ -124,9 +125,6 @@ export default function Studies() {
         <ThemeToggle label={ui.darkTheme} />
       </TopBar>
 
-      <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: ACCENT, mb: 1 }}>
-        {ui.studies}
-      </Typography>
       <Typography color="text.secondary" sx={{ lineHeight: 1.7, mb: 3 }}>
         {ui.studiesIntro}
       </Typography>

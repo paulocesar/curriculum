@@ -13,28 +13,30 @@ afterEach(() => {
 });
 
 describe('Root', () => {
-  it('shows the résumé with a link to the studies page', () => {
+  it('shows the résumé', () => {
     render(<Root />);
     expect(screen.getByRole('heading', { name: 'Sobre mim' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Estudos' })).toHaveAttribute('href', '#/studies');
   });
 
-  it('puts the studies link, then projects, then print, then the language and theme toggles in the top bar', () => {
+  it('puts projects, then print, then the language and theme toggles in the top bar', () => {
     render(<Root />);
     const items = [
-      screen.getByRole('link', { name: 'Estudos' }),
       screen.getByRole('button', { name: 'Projetos' }),
       screen.getByRole('button', { name: 'Imprimir / PDF' }),
       screen.getByRole('group', { name: 'Idioma' }),
       screen.getByRole('button', { name: 'Tema escuro' }),
     ];
     expect([...items[0].parentElement!.children]).toEqual(items);
+    expect(screen.queryByRole('link', { name: 'Estudos' })).not.toBeInTheDocument();
   });
 
-  it('lists the projects in the projects menu', async () => {
+  it('lists the studies, then the projects, in the projects menu', async () => {
     render(<Root />);
     await userEvent.click(screen.getByRole('button', { name: 'Projetos' }));
-    expect(screen.getByRole('menuitem', { name: 'Calculadora Forex' })).toHaveAttribute('href', '#/projects/forex');
+    const items = screen.getAllByRole('menuitem');
+    expect(items.map((item) => item.textContent)).toEqual(['Estudos', 'Forex']);
+    expect(items[0]).toHaveAttribute('href', '#/studies');
+    expect(items[1]).toHaveAttribute('href', '#/projects/forex');
   });
 
   it('shows the forex calculator when the hash points to it', async () => {

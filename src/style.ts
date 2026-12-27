@@ -24,6 +24,14 @@ export const PRE_BG = 'var(--pre)';
 export const PANEL_BG = 'var(--panel)';
 export const PANEL_LINE = 'var(--panel-line)';
 
+// Impact of the events in the economic calendar (forex page).
+export const IMPACT_COLORS = {
+  High: 'var(--impact-high)',
+  Medium: 'var(--impact-medium)',
+  Low: 'var(--impact-low)',
+  Holiday: 'var(--impact-holiday)',
+} as const;
+
 // Background of the page card.
 export const CARD_BG = 'var(--card)';
 
@@ -40,3 +48,10 @@ export const topLinkSx = {
   height: TOP_HEIGHT,
   '&:hover': TOP_HOVER,
 } as const;
+
+// Form fields (forex page) at the height of the buttons beside them, so
+// fields and buttons line up whatever their kind. Use with size="small".
+export const fieldSx = { '& .MuiInputBase-root': { height: TOP_HEIGHT } } as const;
+
+// Frame of the boxes of results and tables (forex result and calendar).
+export const frameSx = { border: `1px solid ${LINE}`, borderRadius: 2, overflow: 'hidden' } as const;

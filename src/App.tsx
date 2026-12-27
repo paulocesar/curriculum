@@ -13,7 +13,6 @@ import ProjectsMenu from './ProjectsMenu.tsx';
 import ThemeToggle from './ThemeToggle.tsx';
 import TopBar from './TopBar.tsx';
 import { contact, resume } from './resume.ts';
-import { STUDIES_HREF } from './routes.ts';
 import { ACCENT, HEADER_BG, LINE, SIDE_BAR, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
 
@@ -60,10 +59,7 @@ function App() {
   return (
     <>
       <TopBar>
-        <Button size="small" variant="outlined" href={STUDIES_HREF} sx={topLinkSx}>
-          {r.ui.studies}
-        </Button>
-        <ProjectsMenu label={r.ui.projectsMenu} names={r.ui.projectNames} />
+        <ProjectsMenu label={r.ui.projectsMenu} studies={r.ui.studies} names={r.ui.projectNames} />
         <Button size="small" variant="outlined" onClick={() => window.print()} sx={topLinkSx}>
           {r.ui.print}
         </Button>

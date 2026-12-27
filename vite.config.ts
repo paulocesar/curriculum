@@ -1,6 +1,7 @@
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+import { forexCalendarDev } from './vite/forexCalendar.ts'
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -8,7 +9,8 @@ export default defineConfig({
     // Remove this `apply` property to enable devtools for build as well
     apply: 'serve',
   },
-  plugins: [react()],
+  // forexCalendarDev serves /forex-calendar.json to the forex page in dev.
+  plugins: [react(), forexCalendarDev()],
   server: {
     host: true,
     port: 5173,

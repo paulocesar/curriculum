@@ -126,6 +126,9 @@ describe('Studies page', () => {
     render(<Studies />);
     await screen.findByRole('navigation', { name: 'Índice dos estudos' });
     expect(document.title).toBe('Estudos — Paulo César Gonçalves');
+    // The page title is in the top bar, on the left of the buttons.
+    const title = screen.getByRole('heading', { level: 1, name: 'Estudos' });
+    expect(screen.getByRole('link', { name: 'Currículo' }).closest('header')).toContainElement(title);
     expect(screen.getByRole('link', { name: 'Currículo' })).toHaveAttribute('href', '#/');
 
     await userEvent.click(screen.getByRole('button', { name: 'English' }));

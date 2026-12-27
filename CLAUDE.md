@@ -47,9 +47,9 @@ cannot fix.
 - `src/Root.tsx` — white page card; picks the page from the URL hash
   (`useHashRoute` in `src/routes.ts`). The studies page and the project pages
   are lazy-loaded so they stay out of the résumé bundle.
-- `src/App.tsx` — résumé page, rendering only: header, sections, link to the
-  studies page, projects menu (`src/ProjectsMenu.tsx`), language toggle and
-  print button. Small local components
+- `src/App.tsx` — résumé page, rendering only: header, sections, the
+  "Projects" menu (`src/ProjectsMenu.tsx`: the studies page first, then the
+  projects), language toggle and print button. Small local components
   `Section` and `Placeholder`; the shared `sideBar` style lives here.
 - `src/Studies.tsx` — studies page: sticky side index (md+) or sticky
   subject/topic selects (small screens), sections rendered as markdown.
@@ -80,6 +80,33 @@ cannot fix.
   Enter in a number field calculates.
   Each size in the result has a copy button that copies it with a decimal
   point and no thousands separator (`numberForCopy()`).
+- `src/forexNews.ts` / `src/ForexNews.tsx` — economic calendar under the
+  calculator (logic / section). The Forex Factory weekly feed has no CORS and
+  is rate limited, so `.github/workflows/forex-calendar.yml` copies it every
+  hour to `forex-calendar.json` on the `data` branch (one commit, force-pushed
+  when it changes) and the page reads it from raw.githubusercontent.com on
+  every visit, last good copy in localStorage. In dev (`newsUrl()`), the page
+  reads `/forex-calendar.json` from the Vite dev server instead: the plugin in
+  `vite/forexCalendar.ts` fetches the feed server-side and keeps it for an
+  hour in `node_modules/.vite/forex-calendar.json` (old copy served if the
+  feed fails). Its tests run in the node environment. One day at a time (‹ › between
+  the days of the week, today first), the next event marked, at the times of
+  the `timeZone` it is given. `Forex.test.tsx` mocks the section.
+- `src/timeZone.ts`, `src/useTimeZone.ts`, `src/TimeZonePicker.tsx`,
+  `src/useNow.ts` — the time zone shared by whatever shows times: the
+  browser's unless one is chosen (localStorage `time-zone`; choosing the
+  browser's own zone forgets the choice), `cityName()` (`America/Sao_Paulo` →
+  "São Paulo"), `formatTime()` / `dayKey()` in a zone, and the picker
+  ("Fuso horário - 13:02 - São Paulo", full id and offset in the tooltip, a
+  searchable list on click, which starts empty). The forex page owns it
+  (`useTimeZone()`), shows the picker in its top bar, right after the page
+  title, and passes the zone down.
+- Forex page layout: h1 "Forex" (`PageTitle`, in the top bar), then one `PageSection` (`src/PageSection.tsx`:
+  h2 + content, same spacing; `SectionNote` for sources and disclaimers) per
+  topic, the calculator and the calendar. Every field is `size="small"` with
+  `fieldSx` (height `TOP_HEIGHT`, like the buttons); result and calendar share
+  `frameSx`. The result is a compact grid (5 items in a row, 2 columns on
+  phones).
 - `src/clipboard.ts` / `src/CopyButton.tsx` — `copyText()` (Clipboard API, with
   a hidden-textarea + `execCommand` fallback for plain HTTP such as the dev
   server) and an icon button with "copied" feedback, reusable by any page.
@@ -97,7 +124,10 @@ cannot fix.
 - `index.html` has a small inline script that paints `<html>` in the saved
   theme before the app loads (no white flash); it repeats the rule and the
   page backgrounds of `theme.ts`, and `src/theme.test.ts` checks they match.
-- `src/TopBar.tsx` — the top bar of every page (right-aligned, `no-print`).
+- `src/TopBar.tsx` — the top bar of every page, a `<header>`: controls on the
+  right (`no-print`) and optional `start` content on the left, printed — the
+  page title (`PageTitle` in `PageSection.tsx`) on Forex (with the time zone)
+  and Studies; the résumé has none, so its bar stays as it was.
   Its controls share one height, `TOP_HEIGHT` in `style.ts` (set in `topLinkSx`
   and in `LangToggle`); a new page should use it rather than its own `Stack`.
 - `src/main.tsx` — mounts `Root` inside `ThemeModeProvider`.

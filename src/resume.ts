@@ -3,6 +3,7 @@
 // LinkedIn (https://www.linkedin.com/in/paulo-césar-gonçalves-20880478);
 // they render with a dashed outline until the flag is removed.
 import type { LotUnit } from './forex.ts';
+import type { Impact } from './forexNews.ts';
 import type { ProjectId } from './projects.ts';
 
 export type Lang = 'pt' | 'en';
@@ -105,6 +106,28 @@ export interface Resume {
     // `{date}` is replaced by the date of the rates.
     ratesSource: string;
     disclaimer: string;
+    newsHeading: string;
+    newsTime: string;
+    newsCurrency: string;
+    newsImpact: string;
+    newsEvent: string;
+    newsForecast: string;
+    newsPrevious: string;
+    impacts: Record<Impact, string>;
+    allDay: string;
+    nextEvent: string;
+    today: string;
+    previousDay: string;
+    nextDay: string;
+    timeZone: string;
+    // Shown after the time zone when it is the browser's.
+    browserShort: string;
+    newsLoading: string;
+    newsError: string;
+    newsStale: string;
+    noNewsWeek: string;
+    // `{source}` is replaced by a link to Forex Factory.
+    newsSource: string;
   };
   headline: string;
   location: string;
@@ -158,8 +181,8 @@ export const resume: Record<Lang, Resume> = {
       noStudies: 'Nenhum estudo encontrado.',
       viewSource: 'Gist',
       projectsMenu: 'Projetos',
-      projectNames: { forex: 'Calculadora Forex' },
-      forexTitle: 'Calculadora Forex — Paulo César Gonçalves',
+      projectNames: { forex: 'Forex' },
+      forexTitle: 'Forex — Paulo César Gonçalves',
       forexHeading: 'Calculadora de Tamanho da Posição',
       pair: 'Par de moedas',
       accountCurrency: 'Moeda da conta',
@@ -193,6 +216,26 @@ export const resume: Record<Lang, Resume> = {
       ratesStale: 'Não foi possível atualizar as cotações; usando as últimas salvas.',
       ratesSource: 'Cotações de referência do Banco Central Europeu de {date}, via Frankfurter.',
       disclaimer: 'Ferramenta apenas para cálculo; não é recomendação de investimento.',
+      newsHeading: 'Calendário econômico',
+      newsTime: 'Hora',
+      newsCurrency: 'Moeda',
+      newsImpact: 'Impacto',
+      newsEvent: 'Evento',
+      newsForecast: 'Previsão',
+      newsPrevious: 'Anterior',
+      impacts: { High: 'Alto', Medium: 'Médio', Low: 'Baixo', Holiday: 'Feriado' },
+      allDay: 'Dia inteiro',
+      nextEvent: 'Próximo evento',
+      today: 'Hoje',
+      previousDay: 'Dia anterior',
+      nextDay: 'Próximo dia',
+      timeZone: 'Fuso horário',
+      browserShort: 'navegador',
+      newsLoading: 'Carregando calendário…',
+      newsError: 'Não foi possível carregar o calendário.',
+      newsStale: 'Não foi possível atualizar o calendário; mostrando o último salvo.',
+      noNewsWeek: 'Nenhum evento nesta semana.',
+      newsSource: 'Calendário da semana da {source}, atualizado a cada hora. Nomes dos eventos em inglês.',
     },
     headline: 'Engenheiro de Software Senior',
     location: 'São Paulo, Brasil',
@@ -325,8 +368,8 @@ export const resume: Record<Lang, Resume> = {
       noStudies: 'No studies found.',
       viewSource: 'Gist',
       projectsMenu: 'Projects',
-      projectNames: { forex: 'Forex calculator' },
-      forexTitle: 'Forex calculator — Paulo César Gonçalves',
+      projectNames: { forex: 'Forex' },
+      forexTitle: 'Forex — Paulo César Gonçalves',
       forexHeading: 'Position Size Calculator',
       pair: 'Currency pair',
       accountCurrency: 'Account currency',
@@ -360,6 +403,26 @@ export const resume: Record<Lang, Resume> = {
       ratesStale: 'Could not update the exchange rates; using the last saved ones.',
       ratesSource: 'European Central Bank reference rates of {date}, via Frankfurter.',
       disclaimer: 'For calculation only; not investment advice.',
+      newsHeading: 'Economic calendar',
+      newsTime: 'Time',
+      newsCurrency: 'Currency',
+      newsImpact: 'Impact',
+      newsEvent: 'Event',
+      newsForecast: 'Forecast',
+      newsPrevious: 'Previous',
+      impacts: { High: 'High', Medium: 'Medium', Low: 'Low', Holiday: 'Holiday' },
+      allDay: 'All day',
+      nextEvent: 'Next event',
+      today: 'Today',
+      previousDay: 'Previous day',
+      nextDay: 'Next day',
+      timeZone: 'Time zone',
+      browserShort: 'browser',
+      newsLoading: 'Loading the calendar…',
+      newsError: 'Could not load the calendar.',
+      newsStale: 'Could not update the calendar; showing the last saved one.',
+      noNewsWeek: 'No events this week.',
+      newsSource: "This week's calendar from {source}, updated every hour.",
     },
     headline: 'Senior Software Engineer',
     location: 'São Paulo, Brazil',

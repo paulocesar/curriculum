@@ -3,6 +3,12 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Forex from './Forex.tsx';
 import { DEFAULT_FORM, FOREX_RATES_KEY, rememberTemplate, saveTemplate } from './forex.ts';
+import { TIME_ZONE_KEY } from './timeZone.ts';
+
+// The calendar has its own tests and fetch; here it only has to be there.
+vi.mock('./ForexNews.tsx', () => ({
+  default: ({ timeZone }: { timeZone: string }) => <p>Calendário econômico ({timeZone})</p>,
+}));
 
 // 1 EUR = 1.1 USD = 165 JPY, so USDJPY = 150.
 const ecb = () =>
@@ -56,13 +62,45 @@ const IENE = { ...DEFAULT_FORM, pair: 'USDJPY', accountSize: '10000', riskPercen
 describe('Forex page', () => {
   it('shows the calculator with EURUSD and a USD account by default', async () => {
     await renderReady();
-    expect(screen.getByRole('heading', { name: 'Calculadora de Tamanho da Posição' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Forex' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Calculadora de Tamanho da Posição' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('EURUSD');
     expect(screen.getByRole('combobox', { name: 'Moeda da conta' })).toHaveTextContent('USD');
     expect(field('Tamanho do lote')).toHaveValue(1);
-    expect(document.title).toBe('Calculadora Forex — Paulo César Gonçalves');
+    expect(document.title).toBe('Forex — Paulo César Gonçalves');
     expect(screen.getByRole('link', { name: 'Currículo' })).toHaveAttribute('href', '#/');
     expect(screen.getByRole('button', { name: 'Tema escuro' })).toBeInTheDocument();
+  });
+
+  it('shows the economic calendar under the calculator', async () => {
+    await renderReady();
+    const calendar = screen.getByText(/^Calendário econômico/);
+    const calculateButton = screen.getByRole('button', { name: 'Calcular' });
+    expect(calculateButton.compareDocumentPosition(calendar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows the time zone in the top bar, remembers a choice and gives it to the calendar', async () => {
+    localStorage.setItem(TIME_ZONE_KEY, 'Asia/Tokyo');
+    const view = await renderReady();
+    const zone = screen.getByRole('button', { name: /Fuso horário/ });
+    expect(zone).toHaveTextContent(/- Tokyo$/);
+    // In the top bar, with the résumé link, right after the page title.
+    const topBar = screen.getByRole('link', { name: 'Currículo' }).closest('header')!;
+    const title = screen.getByRole('heading', { level: 1, name: 'Forex' });
+    expect(topBar).toContainElement(title);
+    expect(topBar).toContainElement(zone);
+    expect(title.compareDocumentPosition(zone) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText('Calendário econômico (Asia/Tokyo)')).toBeInTheDocument();
+
+    await userEvent.click(zone);
+    await userEvent.type(screen.getByRole('combobox', { name: 'Fuso horário' }), 'London');
+    await userEvent.click(screen.getByRole('option', { name: /^Europe\/London/ }));
+    expect(screen.getByRole('button', { name: /Fuso horário/ })).toHaveTextContent(/- London$/);
+    expect(screen.getByText('Calendário econômico (Europe/London)')).toBeInTheDocument();
+
+    view.unmount();
+    await renderReady();
+    expect(screen.getByRole('button', { name: /Fuso horário/ })).toHaveTextContent(/- London$/);
   });
 
   it('calculates the position size', async () => {
