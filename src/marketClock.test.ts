@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   dialAngle,
+  textFitsArc,
   groupMarkets,
   layoutRings,
   type Market,
@@ -243,5 +244,14 @@ describe('layoutRings', () => {
       expect(ringOf('DFM - Dubai')).toBe(0);
       expect(ringOf('BOVESPA - Sao Paulo')).toBe(1);
     }
+  });
+});
+
+describe('textFitsArc', () => {
+  it('tells whether a name fits along an arc, with some room at the ends', () => {
+    // A 30° session at radius 138 is about 72 units long.
+    expect(textFitsArc('SSE - Shanghai', 30, 138, 11.5)).toBe(false);
+    expect(textFitsArc('JPX - Tokyo', 45, 118, 11.5)).toBe(true);
+    expect(textFitsArc('LSE - London', 127.5, 38, 11.5)).toBe(true);
   });
 });

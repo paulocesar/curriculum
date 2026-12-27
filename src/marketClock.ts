@@ -244,3 +244,14 @@ export function layoutRings<T extends MarketArc>(arcs: T[]): T[][] {
   }
   return rings;
 }
+
+// Average width of a letter of the labels, as a share of the font size, and
+// the room left at each end of a bar.
+const LETTER_WIDTH = 0.5;
+export const LABEL_PADDING = 3;
+
+/** Whether `text` fits along an arc of `span` degrees at `radius` (an estimate: no layout in tests). */
+export function textFitsArc(text: string, span: number, radius: number, fontSize: number): boolean {
+  const length = (span * Math.PI * radius) / 180;
+  return text.length * fontSize * LETTER_WIDTH + 2 * LABEL_PADDING <= length;
+}

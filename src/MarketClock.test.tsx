@@ -19,18 +19,30 @@ describe('MarketClock', () => {
     at('2026-12-28T18:30:00Z');
     const { rerender } = render(<MarketClock lang="pt" timeZone="America/Sao_Paulo" />);
     const time = screen.getByTestId('market-time');
-    expect(time).toHaveTextContent(/^15:30$/);
+    expect(time).toHaveTextContent(/^15:30:00$/);
     const clock = screen.getByRole('img', { name: /Relógio de 24 horas/ });
     expect(time.compareDocumentPosition(clock) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     rerender(<MarketClock lang="pt" timeZone="Asia/Tokyo" />);
-    expect(screen.getByTestId('market-time')).toHaveTextContent(/^03:30$/);
+    expect(screen.getByTestId('market-time')).toHaveTextContent(/^03:30:00$/);
   });
 
-  it('moves on every minute', () => {
+  it('moves on every second, the second hand 6° a second', () => {
     at('2026-12-28T18:30:00Z');
     render(<MarketClock lang="pt" timeZone="America/Sao_Paulo" />);
-    act(() => vi.advanceTimersByTime(60_000));
-    expect(screen.getByTestId('market-time')).toHaveTextContent(/^15:31$/);
+    const hand = () => screen.getByRole('img', { name: /Relógio de 24 horas/ }).querySelector('[data-hand="second"]')!;
+    expect(hand()).toHaveAttribute('transform', 'rotate(0)');
+    act(() => vi.advanceTimersByTime(1_000));
+    expect(screen.getByTestId('market-time')).toHaveTextContent(/^15:30:01$/);
+    expect(hand()).toHaveAttribute('transform', 'rotate(6)');
+    act(() => vi.advanceTimersByTime(59_000));
+    expect(screen.getByTestId('market-time')).toHaveTextContent(/^15:31:00$/);
+  });
+
+  it('draws a line from each hour to the center', () => {
+    at('2026-12-28T18:30:00Z');
+    render(<MarketClock lang="pt" timeZone="America/Sao_Paulo" />);
+    const clock = screen.getByRole('img', { name: /Relógio de 24 horas/ });
+    expect(clock.querySelectorAll('[data-hour-line]')).toHaveLength(24);
   });
 
   it('lists the markets opening soon, open and closing soon, above the clock', () => {
@@ -65,5 +77,17 @@ describe('MarketClock', () => {
     const arc = (name: string) => clock.querySelector(`[data-market="${name}"]`);
     expect(arc('SGX - Singapore')).toHaveAttribute('data-open', 'true');
     expect(arc('LSE - London')).toHaveAttribute('data-open', 'false');
+  });
+
+  it('starts a name too long for its bar at the start of the bar and cuts the rest', () => {
+    at('2026-12-28T07:50:00Z');
+    render(<MarketClock lang="pt" timeZone="America/Sao_Paulo" />);
+    const clock = screen.getByRole('img', { name: /Relógio de 24 horas/ });
+    const label = (name: string) => clock.querySelector(`[data-market="${name}"] text`)!;
+    expect(label('SSE - Shanghai')).toHaveAttribute('data-fit', 'false');
+    expect(label('SSE - Shanghai')).toHaveAttribute('text-anchor', 'start');
+    expect(label('SSE - Shanghai').getAttribute('clip-path')).toMatch(/^url\(#.+\)$/);
+    expect(label('LSE - London')).toHaveAttribute('data-fit', 'true');
+    expect(label('LSE - London')).toHaveAttribute('text-anchor', 'middle');
   });
 });

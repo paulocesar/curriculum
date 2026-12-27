@@ -491,7 +491,6 @@ export default function Forex() {
               <SectionNote>{ui.ratesSource.replace('{date}', formatDate(rates.date))}</SectionNote>
             </>
           )}
-          <SectionNote>{ui.disclaimer}</SectionNote>
         </Box>
       </PageSection>
 

@@ -117,8 +117,12 @@ cannot fix.
   zone: `marketArc()` (the trading day in progress or next, as angles),
   `layoutRings()` (markets that do not overlap share a ring, each inside the
   one before it in its region), the names on
-  each market's longest session (`label`, never on the lunch break), hour and
-  minute hands. `useNow()` refreshes at the turn of each minute. `Forex.test.tsx` mocks the section.
+  each market's longest session (`label`, never on the lunch break; centered
+  if it fits by `textFitsArc()`, else from the start of the bar and cut at its
+  end), a line from each hour to the center, and hour, minute and second
+  hands; the time above it shows the seconds. `useNow()` refreshes at the
+  turn of each minute, `useNow('second')` (the clock) of each second; the
+  clock's lists and rings are memoized per minute. `Forex.test.tsx` mocks the section.
 - Forex page layout: h1 "Forex" (`PageTitle`, in the top bar), then one `PageSection` (`src/PageSection.tsx`:
   h2 + content, same spacing; `SectionNote` for sources and disclaimers) per
   topic, the calculator, the calendar and the market clock. Every field is `size="small"` with

@@ -105,7 +105,6 @@ export interface Resume {
     ratesStale: string;
     // `{date}` is replaced by the date of the rates.
     ratesSource: string;
-    disclaimer: string;
     newsHeading: string;
     newsTime: string;
     newsCurrency: string;
@@ -226,7 +225,6 @@ export const resume: Record<Lang, Resume> = {
       ratesError: 'Não foi possível carregar as cotações.',
       ratesStale: 'Não foi possível atualizar as cotações; usando as últimas salvas.',
       ratesSource: 'Cotações de referência do Banco Central Europeu de {date}, via Frankfurter.',
-      disclaimer: 'Ferramenta apenas para cálculo; não é recomendação de investimento.',
       newsHeading: 'Calendário econômico',
       newsTime: 'Hora',
       newsCurrency: 'Moeda',
@@ -424,7 +422,6 @@ export const resume: Record<Lang, Resume> = {
       ratesError: 'Could not load the exchange rates.',
       ratesStale: 'Could not update the exchange rates; using the last saved ones.',
       ratesSource: 'European Central Bank reference rates of {date}, via Frankfurter.',
-      disclaimer: 'For calculation only; not investment advice.',
       newsHeading: 'Economic calendar',
       newsTime: 'Time',
       newsCurrency: 'Currency',

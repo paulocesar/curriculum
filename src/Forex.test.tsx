@@ -110,6 +110,11 @@ describe('Forex page', () => {
     expect(screen.getByRole('button', { name: /Fuso horário/ })).toHaveTextContent(/- London$/);
   });
 
+  it('has no investment disclaimer', async () => {
+    await renderReady();
+    expect(screen.queryByText(/recomendação de investimento/)).not.toBeInTheDocument();
+  });
+
   it('calculates the position size', async () => {
     await renderReady();
     await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1', 'Stop loss (pips)': '20' });

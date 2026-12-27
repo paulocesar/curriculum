@@ -28,4 +28,15 @@ describe('useNow', () => {
     unmount();
     expect(vi.getTimerCount()).toBe(0);
   });
+
+  it('moves at the turn of each second when asked', () => {
+    vi.setSystemTime(new Date('2026-12-28T18:30:40.300Z'));
+    const { result } = renderHook(() => useNow('second'));
+    act(() => vi.advanceTimersByTime(699));
+    expect(result.current.toISOString()).toBe('2026-12-28T18:30:40.300Z');
+    act(() => vi.advanceTimersByTime(1));
+    expect(result.current.toISOString()).toBe('2026-12-28T18:30:41.000Z');
+    act(() => vi.advanceTimersByTime(1_000));
+    expect(result.current.toISOString()).toBe('2026-12-28T18:30:42.000Z');
+  });
 });
