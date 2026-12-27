@@ -66,7 +66,11 @@ cannot fix.
   page). Risk is a percentage of the account; 1 lot = 100,000 units, with the
   lot size adjustable in lots or units. Exchange rates are the ECB reference
   rates from Frankfurter (`/v2/rates?providers=ECB`, daily, not live), last good
-  copy kept in localStorage; templates are saved in localStorage too.
+  copy kept in localStorage; templates are saved in localStorage too, and the
+  last one chosen or saved is remembered (`forex-selected-template`) and
+  reloaded with the focus on the stop loss (switching templates moves the
+  focus there too), so only the pips are left to type.
+  The fields are a `<form>`: Enter in a number field calculates.
   Each size in the result has a copy button that copies it with a decimal
   point and no thousands separator (`numberForCopy()`).
 - `src/clipboard.ts` / `src/CopyButton.tsx` — `copyText()` (Clipboard API, with

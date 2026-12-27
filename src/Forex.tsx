@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -17,12 +17,14 @@ import {
   DEFAULT_FORM,
   type ForexForm,
   loadRates,
+  loadSelectedTemplate,
   loadTemplates,
   numberForCopy,
   type LotUnit,
   PAIRS,
   type Position,
   type Rates,
+  rememberTemplate,
   saveTemplate,
 } from './forex.ts';
 import CopyButton from './CopyButton.tsx';
@@ -47,12 +49,26 @@ export default function Forex() {
   const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
   const [rates, setRates] = useState<RatesState>({ status: 'loading' });
   const [attempt, setAttempt] = useState(0);
-  const [form, setForm] = useState<ForexForm>(DEFAULT_FORM);
+  // The template chosen last time, if any, fills the form and puts the focus
+  // on the stop loss: only the pips are left to type before pressing Enter.
+  const [remembered] = useState(() => loadSelectedTemplate());
+  const [form, setForm] = useState<ForexForm>(remembered?.form ?? DEFAULT_FORM);
   const [outcome, setOutcome] = useState<Outcome>(null);
   const [templates, setTemplates] = useState(() => loadTemplates());
-  const [template, setTemplate] = useState('');
+  const [template, setTemplate] = useState(remembered?.name ?? '');
+  const stopLossRef = useRef<HTMLInputElement>(null);
+  // Bumped to move the focus to the stop loss once the page has rendered the
+  // template's values (on load with a remembered template, and on switching).
+  const [focusStopLoss, setFocusStopLoss] = useState(remembered ? 1 : 0);
   const [saving, setSaving] = useState(false);
   const [templateName, setTemplateName] = useState('');
+
+  useEffect(() => {
+    if (!focusStopLoss) return;
+    stopLossRef.current?.focus();
+    // Typing replaces the template's value instead of adding to it.
+    stopLossRef.current?.select();
+  }, [focusStopLoss]);
 
   useEffect(() => {
     document.title = ui.forexTitle;
@@ -72,7 +88,8 @@ export default function Forex() {
   const set = (key: keyof ForexForm) => (e: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
 
-  const calculate = () => {
+  const calculate = (e: FormEvent) => {
+    e.preventDefault();
     if (rates.status !== 'ready') return;
     const position = calculatePosition(form, rates.rates);
     setOutcome(position ? { position, currency: form.accountCurrency } : 'invalid');
@@ -82,11 +99,14 @@ export default function Forex() {
     setForm(DEFAULT_FORM);
     setOutcome(null);
     setTemplate('');
+    rememberTemplate(null);
   };
 
   const chooseTemplate = (name: string) => {
     setTemplate(name);
+    rememberTemplate(name);
     setForm(templates[name]);
+    setFocusStopLoss((n) => n + 1);
     setOutcome(null);
   };
 
@@ -101,6 +121,7 @@ export default function Forex() {
     saveTemplate(name, form);
     setTemplates(loadTemplates());
     setTemplate(name);
+    rememberTemplate(name);
     closeSaveDialog();
   };
 
@@ -127,6 +148,7 @@ export default function Forex() {
       value={form[key]}
       onChange={set(key)}
       slotProps={{ htmlInput: { min: 0, step: 'any', inputMode: 'decimal' } }}
+      inputRef={key === 'stopLossPips' ? stopLossRef : undefined}
     />
   );
 
@@ -153,6 +175,10 @@ export default function Forex() {
           label={ui.selectTemplate}
           value={template}
           onChange={(e) => chooseTemplate(e.target.value)}
+          // The menu would otherwise hand the focus back to this select when
+          // it closes; a guard so the stop loss keeps it after the close
+          // animation in real browsers (jsdom passes either way).
+          slotProps={{ select: { MenuProps: { disableRestoreFocus: true } } }}
           disabled={Object.keys(templates).length === 0}
           sx={{ minWidth: 220 }}
         >
@@ -164,80 +190,95 @@ export default function Forex() {
         </TextField>
       </Stack>
 
-      <Grid container spacing={2}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField select fullWidth label={ui.pair} value={form.pair} onChange={set('pair')}>
-            {PAIRS.map((pair) => (
-              <MenuItem key={pair} value={pair}>
-                {pair}
-              </MenuItem>
-            ))}
-          </TextField>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField
-            select
-            fullWidth
-            label={ui.accountCurrency}
-            value={form.accountCurrency}
-            onChange={set('accountCurrency')}
-          >
-            {ACCOUNT_CURRENCIES.map((currency) => (
-              <MenuItem key={currency} value={currency}>
-                {currency}
-              </MenuItem>
-            ))}
-          </TextField>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>{numberField('accountSize')}</Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>{numberField('riskPercent')}</Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>{numberField('stopLossPips')}</Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <Stack direction="row">
-            <TextField
-              fullWidth
-              type="number"
-              label={ui.lotSize}
-              value={form.lotSize}
-              onChange={set('lotSize')}
-              slotProps={{ htmlInput: { min: 0, step: 'any', inputMode: 'decimal' } }}
-              sx={{ '& fieldset': { borderTopRightRadius: 0, borderBottomRightRadius: 0 } }}
-            />
-            <TextField
-              select
-              value={form.lotUnit}
-              onChange={set('lotUnit')}
-              slotProps={{ htmlInput: { 'aria-label': ui.lotSize } }}
-              sx={{ minWidth: 130, ml: '-1px', '& fieldset': { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } }}
-            >
-              {(['lots', 'units'] as LotUnit[]).map((unit) => (
-                <MenuItem key={unit} value={unit}>
-                  {ui.lotUnits[unit]}
+      {/* A form so that Enter in any number field calculates. */}
+      <Box component="form" noValidate onSubmit={calculate}>
+        <Grid container spacing={2}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField select fullWidth label={ui.pair} value={form.pair} onChange={set('pair')}>
+              {PAIRS.map((pair) => (
+                <MenuItem key={pair} value={pair}>
+                  {pair}
                 </MenuItem>
               ))}
             </TextField>
-          </Stack>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <TextField
+              select
+              fullWidth
+              label={ui.accountCurrency}
+              value={form.accountCurrency}
+              onChange={set('accountCurrency')}
+            >
+              {ACCOUNT_CURRENCIES.map((currency) => (
+                <MenuItem key={currency} value={currency}>
+                  {currency}
+                </MenuItem>
+              ))}
+            </TextField>
+          </Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>{numberField('accountSize')}</Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>{numberField('riskPercent')}</Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>{numberField('stopLossPips')}</Grid>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Stack direction="row">
+              <TextField
+                fullWidth
+                type="number"
+                label={ui.lotSize}
+                value={form.lotSize}
+                onChange={set('lotSize')}
+                slotProps={{ htmlInput: { min: 0, step: 'any', inputMode: 'decimal' } }}
+                sx={{ '& fieldset': { borderTopRightRadius: 0, borderBottomRightRadius: 0 } }}
+              />
+              <TextField
+                select
+                value={form.lotUnit}
+                onChange={set('lotUnit')}
+                slotProps={{ htmlInput: { 'aria-label': ui.lotSize } }}
+                sx={{ minWidth: 130, ml: '-1px', '& fieldset': { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 } }}
+              >
+                {(['lots', 'units'] as LotUnit[]).map((unit) => (
+                  <MenuItem key={unit} value={unit}>
+                    {ui.lotUnits[unit]}
+                  </MenuItem>
+                ))}
+              </TextField>
+            </Stack>
+          </Grid>
         </Grid>
-      </Grid>
 
-      <Stack direction="row" spacing={2} className="no-print" sx={{ alignItems: 'center', mt: 3 }}>
-        <Button variant="outlined" onClick={() => setSaving(true)} sx={topLinkSx}>
-          {ui.saveTemplate}
-        </Button>
-        <Box sx={{ flexGrow: 1 }} />
-        <Button onClick={reset} sx={{ color: ACCENT, textDecoration: 'underline' }}>
-          {ui.reset}
-        </Button>
-        <Button
-          variant="contained"
-          disableElevation
-          onClick={calculate}
-          disabled={rates.status !== 'ready'}
-          sx={{ backgroundColor: ACCENT }}
+        <Stack
+          direction="row"
+          className="no-print"
+          useFlexGap
+          sx={{ alignItems: 'center', flexWrap: 'wrap', columnGap: 2, rowGap: 1, mt: 3 }}
         >
-          {ui.calculate}
-        </Button>
-      </Stack>
+          <Button type="button" variant="outlined" onClick={() => setSaving(true)} sx={topLinkSx}>
+            {ui.saveTemplate}
+          </Button>
+          <Box sx={{ flexGrow: 1 }} />
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ order: { xs: 1, sm: 0 }, width: { xs: '100%', sm: 'auto' }, textAlign: 'right' }}
+          >
+            {ui.enterHint}
+          </Typography>
+          <Button type="button" onClick={reset} sx={{ color: ACCENT, textDecoration: 'underline' }}>
+            {ui.reset}
+          </Button>
+          <Button
+            variant="contained"
+            disableElevation
+            type="submit"
+            disabled={rates.status !== 'ready'}
+            sx={{ backgroundColor: ACCENT }}
+          >
+            {ui.calculate}
+          </Button>
+        </Stack>
+      </Box>
 
       {outcome === 'invalid' && (
         <Alert severity="warning" sx={{ mt: 3 }}>
@@ -351,7 +392,13 @@ export default function Forex() {
             label={ui.templateName}
             value={templateName}
             onChange={(e) => setTemplateName(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && confirmSave()}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              // Otherwise the Enter goes on to the "Save template" button,
+              // focused again as the dialog closes, and reopens the dialog.
+              e.preventDefault();
+              confirmSave();
+            }}
           />
         </DialogContent>
         <DialogActions>

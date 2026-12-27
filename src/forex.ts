@@ -168,3 +168,23 @@ export function numberForCopy(value: number, decimals: number): string {
     useGrouping: false,
   });
 }
+
+const SELECTED_TEMPLATE_KEY = 'forex-selected-template';
+
+/** Remembers the template last chosen or saved, or forgets it with null. */
+export function rememberTemplate(name: string | null, storage: Storage = localStorage) {
+  if (name === null) storage.removeItem(SELECTED_TEMPLATE_KEY);
+  else storage.setItem(SELECTED_TEMPLATE_KEY, name);
+}
+
+/** The remembered template, or null; a name no longer saved is forgotten. */
+export function loadSelectedTemplate(storage: Storage = localStorage): { name: string; form: ForexForm } | null {
+  const name = storage.getItem(SELECTED_TEMPLATE_KEY);
+  if (name === null) return null;
+  const form = loadTemplates(storage)[name];
+  if (!form) {
+    rememberTemplate(null, storage);
+    return null;
+  }
+  return { name, form };
+}

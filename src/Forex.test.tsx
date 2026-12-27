@@ -1,8 +1,8 @@
-import { render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
+import { render, screen, waitFor, waitForElementToBeRemoved, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Forex from './Forex.tsx';
-import { FOREX_RATES_KEY } from './forex.ts';
+import { DEFAULT_FORM, FOREX_RATES_KEY, rememberTemplate, saveTemplate } from './forex.ts';
 
 // 1 EUR = 1.1 USD = 165 JPY, so USDJPY = 150.
 const ecb = () =>
@@ -46,9 +46,12 @@ const result = (label: string) => screen.getByText(label, { selector: 'dt' }).ne
 const calculate = () => userEvent.click(screen.getByRole('button', { name: 'Calcular' }));
 
 async function renderReady() {
-  render(<Forex />);
+  const view = render(<Forex />);
   await screen.findByText(/Cotações de referência do Banco Central Europeu de 24\/12\/2026/);
+  return view;
 }
+
+const IENE = { ...DEFAULT_FORM, pair: 'USDJPY', accountSize: '10000', riskPercent: '1', stopLossPips: '30' };
 
 describe('Forex page', () => {
   it('shows the calculator with EURUSD and a USD account by default', async () => {
@@ -160,5 +163,91 @@ describe('Forex page', () => {
     await userEvent.click(screen.getByRole('button', { name: 'English' }));
     expect(screen.getByRole('heading', { name: 'Position Size Calculator' })).toBeInTheDocument();
     expect(screen.getByText(/reference rates of 12\/24\/2026/)).toBeInTheDocument();
+  });
+
+  it('remembers the chosen template after a reload', async () => {
+    saveTemplate('Euro', { ...DEFAULT_FORM, accountSize: '2000' });
+    saveTemplate('Iene', IENE);
+    const first = await renderReady();
+    await choose('Selecionar modelo', 'Iene');
+    first.unmount();
+
+    await renderReady();
+    expect(screen.getByRole('combobox', { name: 'Selecionar modelo' })).toHaveTextContent('Iene');
+    expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('USDJPY');
+    expect(field('Tamanho da conta')).toHaveValue(10000);
+    expect(screen.queryByText('Valor em risco')).not.toBeInTheDocument();
+  });
+
+  it('remembers a template just saved', async () => {
+    const first = await renderReady();
+    await fill({ 'Tamanho da conta': '7000' });
+    await userEvent.click(screen.getByRole('button', { name: 'Salvar modelo' }));
+    const dialog = screen.getByRole('dialog');
+    await userEvent.type(within(dialog).getByRole('textbox', { name: 'Nome do modelo' }), 'Novo{Enter}');
+    await waitForElementToBeRemoved(dialog);
+    first.unmount();
+
+    await renderReady();
+    expect(screen.getByRole('combobox', { name: 'Selecionar modelo' })).toHaveTextContent('Novo');
+    expect(field('Tamanho da conta')).toHaveValue(7000);
+  });
+
+  it('forgets the template on reset', async () => {
+    saveTemplate('Iene', IENE);
+    rememberTemplate('Iene');
+    const first = await renderReady();
+    await userEvent.click(screen.getByRole('button', { name: 'Reiniciar' }));
+    first.unmount();
+
+    await renderReady();
+    expect(screen.getByRole('combobox', { name: 'Par de moedas' })).toHaveTextContent('EURUSD');
+    expect(field('Tamanho da conta')).toHaveValue(null);
+  });
+
+  it('focuses the stop loss of a remembered template, so typing the pips and Enter calculates', async () => {
+    saveTemplate('Iene', IENE);
+    rememberTemplate('Iene');
+    await renderReady();
+    expect(field('Stop loss (pips)')).toHaveFocus();
+    await userEvent.keyboard('15{Enter}');
+    expect(field('Stop loss (pips)')).toHaveValue(15);
+    // 100 USD / (15 pips × 0.01 JPY / 150) = 100,000 units.
+    expect(result('Tamanho da posição (unidades)')).toBe('100.000');
+  });
+
+  it('focuses the stop loss when switching templates', async () => {
+    saveTemplate('Euro', { ...DEFAULT_FORM, accountSize: '10000', riskPercent: '1', stopLossPips: '40' });
+    saveTemplate('Iene', IENE);
+    rememberTemplate('Euro');
+    await renderReady();
+    await choose('Selecionar modelo', 'Iene');
+    await waitFor(() => expect(field('Stop loss (pips)')).toHaveFocus());
+    await userEvent.keyboard('15{Enter}');
+    expect(field('Stop loss (pips)')).toHaveValue(15);
+    expect(result('Tamanho da posição (unidades)')).toBe('100.000');
+  });
+
+  it('focuses nothing without a remembered template', async () => {
+    await renderReady();
+    expect(document.body).toHaveFocus();
+  });
+
+  it('calculates when Enter is pressed in a field', async () => {
+    await renderReady();
+    await fill({ 'Tamanho da conta': '10000', 'Risco (%)': '1' });
+    await userEvent.type(field('Stop loss (pips)'), '20{Enter}');
+    expect(result('Lotes')).toBe('0,50');
+  });
+
+  it('asks for valid values when Enter is pressed with empty fields', async () => {
+    await renderReady();
+    await userEvent.type(field('Tamanho da conta'), '{Enter}');
+    expect(screen.getByText('Preencha todos os campos com valores maiores que zero.')).toBeInTheDocument();
+  });
+
+  it('shows a tip about Enter', async () => {
+    await renderReady();
+    expect(screen.getByText('Dica: pressione Enter para calcular')).toBeInTheDocument();
   });
 });

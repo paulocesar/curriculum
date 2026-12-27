@@ -7,10 +7,12 @@ import {
   type ForexForm,
   FOREX_RATES_KEY,
   loadRates,
+  loadSelectedTemplate,
   loadTemplates,
   numberForCopy,
   PAIRS,
   pipSize,
+  rememberTemplate,
   RATES_URL,
   saveTemplate,
 } from './forex.ts';
@@ -151,5 +153,28 @@ describe('numberForCopy', () => {
     expect(numberForCopy(0.755, 2)).toBe((0.755).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     expect(numberForCopy(0.123, 2)).toBe('0.12');
     expect(numberForCopy(9166.67, 0)).toBe('9167');
+  });
+});
+
+describe('remembered template', () => {
+  it('remembers the chosen template and loads it back with its values', () => {
+    saveTemplate('Swing', form({ stopLossPips: '50' }), localStorage);
+    expect(loadSelectedTemplate(localStorage)).toBeNull();
+    rememberTemplate('Swing', localStorage);
+    expect(loadSelectedTemplate(localStorage)).toEqual({ name: 'Swing', form: form({ stopLossPips: '50' }) });
+  });
+
+  it('forgets the template when given null', () => {
+    saveTemplate('Swing', form({}), localStorage);
+    rememberTemplate('Swing', localStorage);
+    rememberTemplate(null, localStorage);
+    expect(loadSelectedTemplate(localStorage)).toBeNull();
+    expect(localStorage.getItem('forex-selected-template')).toBeNull();
+  });
+
+  it('drops a remembered name that is no longer saved', () => {
+    rememberTemplate('Gone', localStorage);
+    expect(loadSelectedTemplate(localStorage)).toBeNull();
+    expect(localStorage.getItem('forex-selected-template')).toBeNull();
   });
 });
