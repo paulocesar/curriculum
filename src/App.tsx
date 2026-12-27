@@ -10,14 +10,15 @@ import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import LangToggle from './LangToggle.tsx';
 import ProjectsMenu from './ProjectsMenu.tsx';
+import ThemeToggle from './ThemeToggle.tsx';
 import TopBar from './TopBar.tsx';
 import { contact, resume } from './resume.ts';
 import { STUDIES_HREF } from './routes.ts';
-import { ACCENT, topLinkSx } from './style.ts';
+import { ACCENT, HEADER_BG, LINE, SIDE_BAR, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
 
 // Light gray side bar shared by experience entries and skill groups.
-const sideBar = { borderLeft: '3px solid #d0d0d0', pl: 2, py: 0.25, breakInside: 'avoid' } as const;
+const sideBar = { borderLeft: `3px solid ${SIDE_BAR}`, pl: 2, py: 0.25, breakInside: 'avoid' } as const;
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -67,12 +68,13 @@ function App() {
           {r.ui.print}
         </Button>
         <LangToggle lang={lang} onChange={setLang} label={r.ui.switchTo} />
+        <ThemeToggle label={r.ui.darkTheme} />
       </TopBar>
 
       <Grid
         container
         spacing={2}
-        sx={{ backgroundColor: ACCENT, color: 'white', borderRadius: 3, p: 3, alignItems: 'center' }}
+        sx={{ backgroundColor: HEADER_BG, color: 'white', borderRadius: 3, p: 3, alignItems: 'center' }}
       >
         <Grid size={{ xs: 12, sm: 4 }} sx={{ display: 'flex', justifyContent: { xs: 'center', sm: 'flex-start' } }}>
           <a href={`https://${contact.github}`} target="_blank" rel="noreferrer">
@@ -172,7 +174,7 @@ function App() {
           <Grid container spacing={2}>
             {r.projects.map((p) => (
               <Grid key={p.name} size={{ xs: 12, sm: 6 }}>
-                <Box sx={{ border: '1px solid #e0e0e0', borderRadius: 2, p: 1.5, height: '100%' }}>
+                <Box sx={{ border: `1px solid ${LINE}`, borderRadius: 2, p: 1.5, height: '100%' }}>
                   <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center' }}>
                     <Link href={p.url} target="_blank" rel="noreferrer" sx={{ fontWeight: 600, color: ACCENT }}>
                       {p.name}

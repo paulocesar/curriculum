@@ -18,9 +18,10 @@ import Typography from '@mui/material/Typography';
 import LangToggle from './LangToggle.tsx';
 import { resume } from './resume.ts';
 import { RESUME_HREF } from './routes.ts';
+import ThemeToggle from './ThemeToggle.tsx';
 import TopBar from './TopBar.tsx';
 import { activeSectionIndex, GIST_URL, loadStudies, parseSections, type StudyFile } from './studies.ts';
-import { ACCENT, topLinkSx } from './style.ts';
+import { ACCENT, CARD_BG, CODE_BG, LINE, PRE_BG, SIDE_BAR, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
 
 type LoadState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; files: StudyFile[]; stale: boolean };
@@ -32,17 +33,17 @@ const TOP_ID = 'studies-top';
 
 const markdownStyle = {
   overflowWrap: 'anywhere',
-  '& h1': { fontSize: '1.6rem', fontWeight: 600, color: ACCENT, mt: 4, mb: 2, pb: 0.5, borderBottom: '1px solid #e0e0e0' },
+  '& h1': { fontSize: '1.6rem', fontWeight: 600, color: ACCENT, mt: 4, mb: 2, pb: 0.5, borderBottom: `1px solid ${LINE}` },
   '& section:first-of-type h1': { mt: 0 },
   '& h2': { fontSize: '1.25rem', fontWeight: 600, color: ACCENT, mt: 3, mb: 1 },
   '& h3, & h4, & h5, & h6': { fontSize: '1.05rem', fontWeight: 600, mt: 2, mb: 1 },
   '& p, & li': { lineHeight: 1.7 },
   '& code': { fontFamily: 'monospace', fontSize: '0.9em' },
-  '& :not(pre) > code': { backgroundColor: '#f2f2f2', borderRadius: 1, px: 0.5 },
-  '& pre': { backgroundColor: '#f6f8fa', borderRadius: 2, p: 1.5, overflowX: 'auto' },
-  '& blockquote': { borderLeft: '3px solid #d0d0d0', color: 'text.secondary', m: 0, pl: 2 },
+  '& :not(pre) > code': { backgroundColor: CODE_BG, borderRadius: 1, px: 0.5 },
+  '& pre': { backgroundColor: PRE_BG, borderRadius: 2, p: 1.5, overflowX: 'auto' },
+  '& blockquote': { borderLeft: `3px solid ${SIDE_BAR}`, color: 'text.secondary', m: 0, pl: 2 },
   '& table': { borderCollapse: 'collapse', display: 'block', overflowX: 'auto' },
-  '& th, & td': { border: '1px solid #e0e0e0', px: 1, py: 0.5 },
+  '& th, & td': { border: `1px solid ${LINE}`, px: 1, py: 0.5 },
   '& img': { maxWidth: '100%' },
 } as const;
 
@@ -120,6 +121,7 @@ export default function Studies() {
           {ui.viewSource}
         </Button>
         <LangToggle lang={lang} onChange={setLang} label={ui.switchTo} />
+        <ThemeToggle label={ui.darkTheme} />
       </TopBar>
 
       <Typography variant="h4" component="h1" sx={{ fontWeight: 600, color: ACCENT, mb: 1 }}>
@@ -168,10 +170,10 @@ export default function Studies() {
               position: 'sticky',
               top: 0,
               zIndex: 1,
-              backgroundColor: 'white',
+              backgroundColor: CARD_BG,
               py: 1.5,
               mb: 2,
-              borderBottom: '1px solid #e0e0e0',
+              borderBottom: `1px solid ${LINE}`,
             }}
           >
             <TextField

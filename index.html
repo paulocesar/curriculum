@@ -5,6 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Paulo César Gonçalves</title>
+    <script>
+      // Paints the page in the saved theme before the app loads, so a dark
+      // page does not flash white. Same rule as detectThemeMode() and colors
+      // as PAGE_BACKGROUND in src/theme.ts (src/theme.test.ts checks both).
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) { /* storage blocked */ }
+        var dark = saved === 'dark' || (saved !== 'light' && typeof matchMedia === 'function' &&
+          matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        root.style.backgroundColor = dark ? '#121316' : '#f2f2f2';
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

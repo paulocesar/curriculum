@@ -80,12 +80,24 @@ cannot fix.
 - `src/clipboard.ts` / `src/CopyButton.tsx` — `copyText()` (Clipboard API, with
   a hidden-textarea + `execCommand` fallback for plain HTTP such as the dev
   server) and an icon button with "copied" feedback, reusable by any page.
-- `src/useLang.ts`, `src/LangToggle.tsx`, `src/style.ts` — language state,
-  toggle and colors shared by all pages.
+- `src/useLang.ts`, `src/LangToggle.tsx` — language state and toggle shared
+  by all pages.
+- `src/theme.ts` — light/dark theme: `detectThemeMode()` (localStorage
+  `theme`, else `prefers-color-scheme`, else light), the MUI theme and the
+  per-theme colors, set as CSS variables on `:root`. `src/style.ts` exposes
+  them to the pages (`ACCENT`, `LINE`, `CARD_BG`…): use those, never literal
+  colors, so both themes work.
+- `src/useThemeMode.ts`, `src/ThemeModeProvider.tsx`, `src/ThemeToggle.tsx` —
+  theme state (saved only when the user chooses), provider (wraps `Root` in
+  `main.tsx`) and the top bar toggle. Printing always uses the light theme
+  (`beforeprint`/`afterprint`), without changing the saved choice.
+- `index.html` has a small inline script that paints `<html>` in the saved
+  theme before the app loads (no white flash); it repeats the rule and the
+  page backgrounds of `theme.ts`, and `src/theme.test.ts` checks they match.
 - `src/TopBar.tsx` — the top bar of every page (right-aligned, `no-print`).
   Its controls share one height, `TOP_HEIGHT` in `style.ts` (set in `topLinkSx`
   and in `LangToggle`); a new page should use it rather than its own `Stack`.
-- `src/main.tsx` — theme (light, gray page background).
+- `src/main.tsx` — mounts `Root` inside `ThemeModeProvider`.
 - `src/**/*.test.ts(x)` — tests next to the code; `src/test/setup.ts` adds
   jest-dom matchers and clears DOM, localStorage and the hash after each test.
 - `src/print.css` — print rules; anything with class `no-print` is hidden when

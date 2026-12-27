@@ -147,8 +147,9 @@ describe('Studies page', () => {
       screen.getByRole('link', { name: 'Currículo' }),
       gist,
       screen.getByRole('group', { name: 'Idioma' }),
+      screen.getByRole('button', { name: 'Tema escuro' }),
     ];
-    expect(items.map((el) => el.parentElement)).toEqual(Array(3).fill(items[0].parentElement));
+    expect(items.map((el) => el.parentElement)).toEqual(Array(4).fill(items[0].parentElement));
     expect([...items[0].parentElement!.children]).toEqual(items);
   });
 });

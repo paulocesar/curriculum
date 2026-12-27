@@ -34,8 +34,9 @@ import CopyButton from './CopyButton.tsx';
 import LangToggle from './LangToggle.tsx';
 import { resume } from './resume.ts';
 import { RESUME_HREF } from './routes.ts';
+import ThemeToggle from './ThemeToggle.tsx';
 import TopBar from './TopBar.tsx';
-import { ACCENT, topLinkSx } from './style.ts';
+import { ACCENT, PANEL_BG, PANEL_LINE, topLinkSx } from './style.ts';
 import { useLang } from './useLang.ts';
 
 type RatesState =
@@ -185,6 +186,7 @@ export default function Forex() {
           {ui.resume}
         </Button>
         <LangToggle lang={lang} onChange={setLang} label={ui.switchTo} />
+        <ThemeToggle label={ui.darkTheme} />
       </TopBar>
 
       <Stack
@@ -321,7 +323,7 @@ export default function Forex() {
             px: 2,
             py: 0.5,
             borderRadius: 2,
-            backgroundColor: '#f5f5f6',
+            backgroundColor: PANEL_BG,
             breakInside: 'avoid',
             // Label | value | copy button. The button column has a fixed width
             // on every row, even without a button, so the values line up.
@@ -332,7 +334,7 @@ export default function Forex() {
               columnGap: 1.5,
               minHeight: 44,
             },
-            '& > div + div': { borderTop: '1px solid #e4e4e7' },
+            '& > div + div': { borderTop: `1px solid ${PANEL_LINE}` },
             '& dt': { color: 'text.secondary' },
             '& dd': { m: 0, fontWeight: 600, textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
             '& dd:last-of-type': { display: 'flex', justifyContent: 'center' },

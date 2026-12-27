@@ -1,12 +1,31 @@
-// Shared colors used by both pages.
-export const ACCENT = '#36383E';
+// Shared colors used by all pages. They are CSS variables set per theme by
+// ThemeModeProvider (values in theme.ts), so they follow the light/dark theme.
+export const ACCENT = 'var(--accent)';
 
-// Border of the top bar controls: ACCENT at 40% over white, kept opaque so
-// overlapping borders (the PT/EN divider) don't get darker.
-export const TOP_BORDER = '#afafb2';
+// Background of the résumé header (white text on it in both themes).
+export const HEADER_BG = 'var(--header)';
+
+// Border of the top bar controls, kept opaque so overlapping borders (the
+// PT/EN divider) don't get darker.
+export const TOP_BORDER = 'var(--top-border)';
 
 // Hover of the top bar controls (buttons and the PT/EN toggle).
-export const TOP_HOVER = { borderColor: ACCENT, backgroundColor: 'rgba(54, 56, 62, 0.06)' } as const;
+export const TOP_HOVER = { borderColor: ACCENT, backgroundColor: 'var(--top-hover)' } as const;
+
+// Light lines: side bars, borders and separators.
+export const SIDE_BAR = 'var(--side-bar)';
+export const LINE = 'var(--line)';
+
+// Backgrounds of inline code and code blocks in the studies.
+export const CODE_BG = 'var(--code)';
+export const PRE_BG = 'var(--pre)';
+
+// Shaded panel (forex result) and the lines between its rows.
+export const PANEL_BG = 'var(--panel)';
+export const PANEL_LINE = 'var(--panel-line)';
+
+// Background of the page card.
+export const CARD_BG = 'var(--card)';
 
 // Height of every top bar control (buttons and the PT/EN toggle), so they
 // match whatever the page: MUI's small buttons are shorter than its small

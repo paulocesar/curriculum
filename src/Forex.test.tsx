@@ -62,6 +62,7 @@ describe('Forex page', () => {
     expect(field('Tamanho do lote')).toHaveValue(1);
     expect(document.title).toBe('Calculadora Forex — Paulo César Gonçalves');
     expect(screen.getByRole('link', { name: 'Currículo' })).toHaveAttribute('href', '#/');
+    expect(screen.getByRole('button', { name: 'Tema escuro' })).toBeInTheDocument();
   });
 
   it('calculates the position size', async () => {

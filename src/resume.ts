@@ -52,6 +52,7 @@ export interface Resume {
     languages: string;
     print: string;
     switchTo: string;
+    darkTheme: string;
     placeholderNote: string;
     studies: string;
     resume: string;
@@ -136,6 +137,7 @@ export const resume: Record<Lang, Resume> = {
       languages: 'Idiomas',
       print: 'Imprimir / PDF',
       switchTo: 'Idioma',
+      darkTheme: 'Tema escuro',
       placeholderNote: 'Detalhes a completar a partir do LinkedIn',
       studies: 'Estudos',
       resume: 'Currículo',
@@ -299,6 +301,7 @@ export const resume: Record<Lang, Resume> = {
       languages: 'Languages',
       print: 'Print / PDF',
       switchTo: 'Language',
+      darkTheme: 'Dark theme',
       placeholderNote: 'Details to be completed from LinkedIn',
       studies: 'Studies',
       resume: 'Résumé',

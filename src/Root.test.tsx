@@ -19,13 +19,14 @@ describe('Root', () => {
     expect(screen.getByRole('link', { name: 'Estudos' })).toHaveAttribute('href', '#/studies');
   });
 
-  it('puts the studies link, then projects, then print, then the language toggle in the top bar', () => {
+  it('puts the studies link, then projects, then print, then the language and theme toggles in the top bar', () => {
     render(<Root />);
     const items = [
       screen.getByRole('link', { name: 'Estudos' }),
       screen.getByRole('button', { name: 'Projetos' }),
       screen.getByRole('button', { name: 'Imprimir / PDF' }),
       screen.getByRole('group', { name: 'Idioma' }),
+      screen.getByRole('button', { name: 'Tema escuro' }),
     ];
     expect([...items[0].parentElement!.children]).toEqual(items);
   });
