@@ -100,13 +100,28 @@ cannot fix.
   browser's unless one is chosen (localStorage `time-zone`; choosing the
   browser's own zone forgets the choice), `cityName()` (`America/Sao_Paulo` →
   "São Paulo"), `formatTime()` / `dayKey()` in a zone, and the picker
-  ("Fuso horário - 13:02 - São Paulo", full id and offset in the tooltip, a
+  ("Fuso horário - São Paulo", full id and offset in the tooltip, a
   searchable list on click, which starts empty). The forex page owns it
   (`useTimeZone()`), shows the picker in its top bar, right after the page
   title, and passes the zone down.
+- `src/marketClock.ts` / `src/MarketClock.tsx` — market clock under the
+  calendar (logic / section). `MARKETS` ("JPX - Tokyo": `exchange - city`, by
+  region, each from the outer ring inward as on the reference clock) holds each
+  exchange's regular hours in
+  its own local time (lunch breaks as two sessions; Riyadh trades Sunday to
+  Thursday; B3 closes at 18:00 while New York is on standard time), turned
+  into instants with `Intl` in its IANA zone, so daylight saving time needs no
+  table; holidays are ignored. `groupMarkets()` splits them into opening
+  within 20 min / open / closing within 20 min (one group each), shown above
+  the clock; then the time (24h) and a 24-hour SVG dial in the page's time
+  zone: `marketArc()` (the trading day in progress or next, as angles),
+  `layoutRings()` (markets that do not overlap share a ring, each inside the
+  one before it in its region), the names on
+  each market's longest session (`label`, never on the lunch break), hour and
+  minute hands. `useNow()` refreshes at the turn of each minute. `Forex.test.tsx` mocks the section.
 - Forex page layout: h1 "Forex" (`PageTitle`, in the top bar), then one `PageSection` (`src/PageSection.tsx`:
   h2 + content, same spacing; `SectionNote` for sources and disclaimers) per
-  topic, the calculator and the calendar. Every field is `size="small"` with
+  topic, the calculator, the calendar and the market clock. Every field is `size="small"` with
   `fieldSx` (height `TOP_HEIGHT`, like the buttons); result and calendar share
   `frameSx`. The result is a compact grid (5 items in a row, 2 columns on
   phones).

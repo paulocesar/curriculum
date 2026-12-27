@@ -18,16 +18,16 @@ afterEach(() => {
 const button = () => screen.getByRole('button', { name: /Fuso horário/ });
 
 describe('TimeZonePicker', () => {
-  it('shows the time and the city of the time zone', () => {
+  it('shows the city of the time zone, without the time', () => {
     render(<TimeZonePicker lang="pt" timeZone="America/Sao_Paulo" chosen onChange={() => {}} />);
-    expect(button()).toHaveTextContent(/^Fuso horário - 12:37 - São Paulo$/);
+    expect(button()).toHaveTextContent(/^Fuso horário - São Paulo$/);
     // The full name and offset are left to the tooltip.
     expect(button()).toHaveAttribute('title', 'America/Sao_Paulo (GMT-3)');
   });
 
   it("tells in the tooltip when the zone is the browser's", () => {
     render(<TimeZonePicker lang="en" timeZone="America/Sao_Paulo" chosen={false} onChange={() => {}} />);
-    expect(screen.getByRole('button', { name: /Time zone/ })).toHaveTextContent(/^Time zone - 12:37 PM - São Paulo$/);
+    expect(screen.getByRole('button', { name: /Time zone/ })).toHaveTextContent(/^Time zone - São Paulo$/);
     expect(screen.getByRole('button', { name: /Time zone/ })).toHaveAttribute(
       'title',
       'America/Sao_Paulo (GMT-3) (browser)',

@@ -129,6 +129,16 @@ export interface Resume {
     noNewsWeek: string;
     // `{source}` is replaced by a link to Forex Factory.
     newsSource: string;
+    marketsHeading: string;
+    marketsOpeningSoon: string;
+    marketsOpen: string;
+    marketsClosingSoon: string;
+    // `{time}` and `{minutes}` are replaced.
+    marketOpensIn: string;
+    marketCloses: string;
+    noMarkets: string;
+    marketClockLabel: string;
+    marketsNote: string;
   };
   headline: string;
   location: string;
@@ -238,6 +248,16 @@ export const resume: Record<Lang, Resume> = {
       newsStale: 'Não foi possível atualizar o calendário; mostrando o último salvo.',
       noNewsWeek: 'Nenhum evento nesta semana.',
       newsSource: 'Calendário da semana da {source}, atualizado a cada 2 horas. Nomes dos eventos em inglês.',
+      marketsHeading: 'Relógio dos mercados',
+      marketsOpeningSoon: 'Abrem em até 20 min',
+      marketsOpen: 'Abertos',
+      marketsClosingSoon: 'Fecham em até 20 min',
+      marketOpensIn: '{time} (em {minutes} min)',
+      marketCloses: 'até {time}',
+      noMarkets: 'Nenhum',
+      marketClockLabel: 'Relógio de 24 horas com o horário das bolsas',
+      marketsNote:
+        'Horário regular de cada bolsa, no fuso escolhido e ajustado ao horário de verão. Feriados e sessões estendidas não são considerados.',
     },
     headline: 'Engenheiro de Software Senior',
     location: 'São Paulo, Brasil',
@@ -426,6 +446,16 @@ export const resume: Record<Lang, Resume> = {
       newsStale: 'Could not update the calendar; showing the last saved one.',
       noNewsWeek: 'No events this week.',
       newsSource: "This week's calendar from {source}, updated every 2 hours.",
+      marketsHeading: 'Market clock',
+      marketsOpeningSoon: 'Opening within 20 min',
+      marketsOpen: 'Open',
+      marketsClosingSoon: 'Closing within 20 min',
+      marketOpensIn: '{time} (in {minutes} min)',
+      marketCloses: 'until {time}',
+      noMarkets: 'None',
+      marketClockLabel: '24-hour clock with the hours of the exchanges',
+      marketsNote:
+        'Regular hours of each exchange, in the chosen time zone and adjusted for daylight saving time. Holidays and extended sessions are not taken into account.',
     },
     headline: 'Senior Software Engineer',
     location: 'São Paulo, Brazil',

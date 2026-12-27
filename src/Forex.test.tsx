@@ -9,6 +9,9 @@ import { TIME_ZONE_KEY } from './timeZone.ts';
 vi.mock('./ForexNews.tsx', () => ({
   default: ({ timeZone }: { timeZone: string }) => <p>Calendário econômico ({timeZone})</p>,
 }));
+vi.mock('./MarketClock.tsx', () => ({
+  default: ({ timeZone }: { timeZone: string }) => <p>Relógio dos mercados ({timeZone})</p>,
+}));
 
 // 1 EUR = 1.1 USD = 165 JPY, so USDJPY = 150.
 const ecb = () =>
@@ -97,6 +100,10 @@ describe('Forex page', () => {
     await userEvent.click(screen.getByRole('option', { name: /^Europe\/London/ }));
     expect(screen.getByRole('button', { name: /Fuso horário/ })).toHaveTextContent(/- London$/);
     expect(screen.getByText('Calendário econômico (Europe/London)')).toBeInTheDocument();
+    // The market clock, below the calendar, follows the same zone.
+    const clock = screen.getByText('Relógio dos mercados (Europe/London)');
+    const calendar = screen.getByText('Calendário econômico (Europe/London)');
+    expect(calendar.compareDocumentPosition(clock) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     view.unmount();
     await renderReady();

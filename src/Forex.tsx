@@ -34,6 +34,7 @@ import {
 } from './forex.ts';
 import CopyButton from './CopyButton.tsx';
 import ForexNews from './ForexNews.tsx';
+import MarketClock from './MarketClock.tsx';
 import PageSection, { PageTitle, SectionNote } from './PageSection.tsx';
 import LangToggle from './LangToggle.tsx';
 import { resume } from './resume.ts';
@@ -495,6 +496,7 @@ export default function Forex() {
       </PageSection>
 
       <ForexNews lang={lang} timeZone={timeZone} />
+      <MarketClock lang={lang} timeZone={timeZone} />
 
       <Dialog
         open={saving}

@@ -4,7 +4,7 @@ import Button from '@mui/material/Button';
 import TextField from '@mui/material/TextField';
 import { type Lang, resume } from './resume.ts';
 import { TOP_HEIGHT, topLinkSx } from './style.ts';
-import { cityName, formatTime, timeZoneLabel, timeZones } from './timeZone.ts';
+import { cityName, timeZoneLabel, timeZones } from './timeZone.ts';
 import { useNow } from './useNow.ts';
 
 /**
@@ -24,7 +24,6 @@ export default function TimeZonePicker({
   onChange: (timeZone: string) => void;
 }) {
   const ui = resume[lang].ui;
-  const locale = lang === 'pt' ? 'pt-BR' : 'en-US';
   const now = useNow();
   const [picking, setPicking] = useState(false);
   // The search starts empty (the zone in use is the placeholder), so typing
@@ -82,7 +81,7 @@ export default function TimeZonePicker({
       title={`${timeZoneLabel(timeZone, now)}${chosen ? '' : ` (${ui.browserShort})`}`}
       sx={{ ...topLinkSx, textTransform: 'none' }}
     >
-      {`${ui.timeZone} - ${formatTime(now, timeZone, locale)} - ${cityName(timeZone)}`}
+      {`${ui.timeZone} - ${cityName(timeZone)}`}
     </Button>
   );
 }
