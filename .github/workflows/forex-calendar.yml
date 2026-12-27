@@ -2,12 +2,17 @@
 # forex-calendar.json, for the economic calendar of the forex page
 # (src/forexNews.ts). The feed cannot be read from a browser (no CORS) and is
 # rate limited; raw.githubusercontent.com can be. The branch keeps a single
-# commit, replaced only when the calendar changes.
+# commit, replaced only when the calendar changes. It also runs when this file
+# reaches main, so the calendar is there without waiting for the first
+# scheduled run (until then the page says it is being prepared).
 name: Forex calendar
 
 on:
   schedule:
     - cron: '17 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/forex-calendar.yml']
   workflow_dispatch:
 
 permissions:

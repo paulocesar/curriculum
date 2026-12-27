@@ -83,9 +83,12 @@ cannot fix.
 - `src/forexNews.ts` / `src/ForexNews.tsx` — economic calendar under the
   calculator (logic / section). The Forex Factory weekly feed has no CORS and
   is rate limited, so `.github/workflows/forex-calendar.yml` copies it every
-  hour to `forex-calendar.json` on the `data` branch (one commit, force-pushed
-  when it changes) and the page reads it from raw.githubusercontent.com on
-  every visit, last good copy in localStorage. In dev (`newsUrl()`), the page
+  hour (and when the workflow file is pushed to `main`, so it need not wait
+  for the first scheduled run) to `forex-calendar.json` on the `data` branch
+  (one commit, force-pushed when it changes) and the page reads it from
+  raw.githubusercontent.com on every visit, last good copy in localStorage.
+  A 404 with no saved copy (`NewsNotPublishedError`: not published yet) shows
+  an info notice instead of the error and tries again every `NEWS_RETRY_MS`. In dev (`newsUrl()`), the page
   reads `/forex-calendar.json` from the Vite dev server instead: the plugin in
   `vite/forexCalendar.ts` fetches the feed server-side and keeps it for an
   hour in `node_modules/.vite/forex-calendar.json` (old copy served if the

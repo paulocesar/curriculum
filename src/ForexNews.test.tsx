@@ -1,8 +1,8 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ForexNews from './ForexNews.tsx';
-import { FOREX_NEWS_KEY, type NewsEvent } from './forexNews.ts';
+import { FOREX_NEWS_KEY, NEWS_RETRY_MS, type NewsEvent } from './forexNews.ts';
 
 const event = (values: Partial<NewsEvent>): NewsEvent => ({
   title: 'Retail Sales y/y',
@@ -109,6 +109,36 @@ describe('ForexNews', () => {
     expect(await screen.findByText('Não foi possível carregar o calendário.')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     expect(await screen.findByText('BOJ Summary of Opinions')).toBeInTheDocument();
+  });
+
+  it('says the calendar is being prepared while it is not published, and tries again by itself', async () => {
+    // Fake timers: the wait is skipped, not waited for.
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(NOW);
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
+    render(<ForexNews lang="pt" timeZone="America/Sao_Paulo" />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getByText(/O calendário ainda está sendo preparado/)).toBeInTheDocument();
+    expect(screen.queryByText('Não foi possível carregar o calendário.')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await act(() => vi.advanceTimersByTimeAsync(NEWS_RETRY_MS - 1));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('BOJ Summary of Opinions')).toBeInTheDocument();
+  });
+
+  it('stops trying again once it is gone', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] });
+    vi.setSystemTime(NOW);
+    fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
+    const view = render(<ForexNews lang="pt" timeZone="America/Sao_Paulo" />);
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
+    view.unmount();
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it('says when the week has no events', async () => {

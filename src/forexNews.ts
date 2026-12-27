@@ -60,11 +60,27 @@ export function parseEvents(json: unknown): NewsEvent[] {
   }));
 }
 
+/**
+ * The calendar is not on the data branch yet (HTTP 404): the GitHub Action has
+ * not run since the branch was created. Not an outage: it comes within the hour.
+ */
+export class NewsNotPublishedError extends Error {
+  constructor() {
+    super('The forex calendar is not published yet');
+    this.name = 'NewsNotPublishedError';
+  }
+}
+
+/** How long the page waits before it asks again for a calendar not yet published. */
+export const NEWS_RETRY_MS = 5 * 60_000;
+
 type FetchLike = (url: string, init?: RequestInit) => Promise<Response>;
 
 /**
  * Fetches the calendar on every visit. The last good copy is kept in
  * `storage` and returned with `stale: true` when it cannot be fetched.
+ * Without one, throws `NewsNotPublishedError` if the calendar is not
+ * published yet, or the error of the fetch.
  */
 export async function loadNews({
   fetchImpl = fetch,
@@ -72,6 +88,7 @@ export async function loadNews({
 }: { fetchImpl?: FetchLike; storage?: Storage } = {}): Promise<{ events: NewsEvent[]; stale: boolean }> {
   try {
     const response = await fetchImpl(NEWS_URL, { cache: 'no-store' });
+    if (response.status === 404) throw new NewsNotPublishedError();
     if (!response.ok) throw new Error(`GET ${NEWS_URL} failed with HTTP ${response.status}`);
     const events = parseEvents(await response.json());
     try {

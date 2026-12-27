@@ -4,6 +4,7 @@ import {
   groupByDay,
   loadNews,
   NEWS_URL,
+  NewsNotPublishedError,
   newsUrl,
   type NewsEvent,
   nextEvent,
@@ -69,6 +70,18 @@ describe('loadNews', () => {
       throw new TypeError('offline');
     });
     await expect(loadNews({ fetchImpl, storage: localStorage })).rejects.toThrow('offline');
+  });
+
+  it('tells when the calendar is not published yet (404, before the first run of the Action)', async () => {
+    const fetchImpl = vi.fn(async () => new Response('', { status: 404 }));
+    await expect(loadNews({ fetchImpl, storage: localStorage })).rejects.toBeInstanceOf(NewsNotPublishedError);
+  });
+
+  it('fails as usual on other HTTP errors', async () => {
+    const fetchImpl = vi.fn(async () => new Response('', { status: 500 }));
+    const error = await loadNews({ fetchImpl, storage: localStorage }).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect(error).not.toBeInstanceOf(NewsNotPublishedError);
   });
 });
 

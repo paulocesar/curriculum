@@ -124,6 +124,7 @@ export interface Resume {
     browserShort: string;
     newsLoading: string;
     newsError: string;
+    newsPending: string;
     newsStale: string;
     noNewsWeek: string;
     // `{source}` is replaced by a link to Forex Factory.
@@ -233,6 +234,7 @@ export const resume: Record<Lang, Resume> = {
       browserShort: 'navegador',
       newsLoading: 'Carregando calendário…',
       newsError: 'Não foi possível carregar o calendário.',
+      newsPending: 'O calendário ainda está sendo preparado. Uma nova tentativa é feita a cada 5 minutos.',
       newsStale: 'Não foi possível atualizar o calendário; mostrando o último salvo.',
       noNewsWeek: 'Nenhum evento nesta semana.',
       newsSource: 'Calendário da semana da {source}, atualizado a cada hora. Nomes dos eventos em inglês.',
@@ -420,6 +422,7 @@ export const resume: Record<Lang, Resume> = {
       browserShort: 'browser',
       newsLoading: 'Loading the calendar…',
       newsError: 'Could not load the calendar.',
+      newsPending: 'The calendar is still being prepared. It is tried again every 5 minutes.',
       newsStale: 'Could not update the calendar; showing the last saved one.',
       noNewsWeek: 'No events this week.',
       newsSource: "This week's calendar from {source}, updated every hour.",

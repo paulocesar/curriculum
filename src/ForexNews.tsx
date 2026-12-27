@@ -18,7 +18,9 @@ import {
   groupByDay,
   type Impact,
   loadNews,
+  NEWS_RETRY_MS,
   NEWS_SOURCE_URL,
+  NewsNotPublishedError,
   type NewsEvent,
   nextEvent,
 } from './forexNews.ts';
@@ -31,6 +33,8 @@ import { ACCENT, frameSx, IMPACT_COLORS, LINE, PANEL_BG, TOP_HEIGHT } from './st
 type NewsState =
   | { status: 'loading' }
   | { status: 'error' }
+  // Not published yet (before the first run of the Action): tried again by itself.
+  | { status: 'pending' }
   | { status: 'ready'; events: NewsEvent[]; stale: boolean };
 
 function ImpactIcon({ impact, label }: { impact: Impact; label: string }) {
@@ -61,12 +65,19 @@ export default function ForexNews({ lang, timeZone }: { lang: Lang; timeZone: st
     let cancelled = false;
     loadNews().then(
       (result) => !cancelled && setNews({ status: 'ready', ...result }),
-      () => !cancelled && setNews({ status: 'error' }),
+      (error: unknown) =>
+        !cancelled && setNews({ status: error instanceof NewsNotPublishedError ? 'pending' : 'error' }),
     );
     return () => {
       cancelled = true;
     };
   }, [attempt]);
+
+  useEffect(() => {
+    if (news.status !== 'pending') return;
+    const timer = setTimeout(() => setAttempt((n) => n + 1), NEWS_RETRY_MS);
+    return () => clearTimeout(timer);
+  }, [news]);
 
   const days = useMemo(
     () => (news.status === 'ready' ? groupByDay(news.events, timeZone) : []),
@@ -106,16 +117,16 @@ export default function ForexNews({ lang, timeZone }: { lang: Lang; timeZone: st
       {news.status === 'loading' && (
         <SectionNote>{ui.newsLoading}</SectionNote>
       )}
-      {news.status === 'error' && (
+      {(news.status === 'error' || news.status === 'pending') && (
         <Alert
-          severity="error"
+          severity={news.status === 'error' ? 'error' : 'info'}
           action={
             <Button color="inherit" size="small" onClick={retry}>
               {ui.retry}
             </Button>
           }
         >
-          {ui.newsError}
+          {news.status === 'error' ? ui.newsError : ui.newsPending}
         </Alert>
       )}
       {news.status === 'ready' && (
