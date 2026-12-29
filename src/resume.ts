@@ -1,6 +1,6 @@
 // Curriculum content in Brazilian Portuguese and English.
 // Entries marked with `placeholder: true` still need the real details from
-// LinkedIn (https://www.linkedin.com/in/paulo-césar-gonçalves-20880478);
+// LinkedIn (https://www.linkedin.com/in/paulo-cesar-goncalves-20880478);
 // they render with a dashed outline until the flag is removed.
 import type { LotUnit } from './forex.ts';
 import type { Impact } from './forexNews.ts';
@@ -156,7 +156,7 @@ export const contact = {
   email: 'metasoft.brasil@gmail.com',
   site: 'paulocesar.github.io',
   github: 'github.com/paulocesar',
-  linkedin: 'linkedin.com/in/paulo-césar-gonçalves-20880478',
+  linkedin: 'linkedin.com/in/paulo-cesar-goncalves-20880478',
   avatar: 'https://github.com/paulocesar.png',
 };
 
